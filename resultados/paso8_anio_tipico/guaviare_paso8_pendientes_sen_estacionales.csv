@@ -1,0 +1,7 @@
+zona,id_sp,temporada,pendiente_sen_Q_por_anio,pendiente_sen_Q_por_decada,n_ciclos_usados,mediana_n_quincenas_reales_por_ciclo
+Pantano,2897,Seca (dic–mar),0.04580758,0.4580758,9,5
+Pantano,2897,Centro lluvioso (may–ago),0.02866756,0.2866756,9,5
+Cobertura inundable,244,Seca (dic–mar),0.06911659,0.6911659,9,5
+Cobertura inundable,244,Centro lluvioso (may–ago),0.07660418,0.7660418,9,5
+Cuerpo de agua,2946,Seca (dic–mar),0.08801727,0.8801727,9,5
+Cuerpo de agua,2946,Centro lluvioso (may–ago),0.1290798,1.290798,9,5

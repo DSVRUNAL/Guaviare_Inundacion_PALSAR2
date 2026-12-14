@@ -1,0 +1,7 @@
+zona,id_sp,temporada,pendiente_sen_Q_por_anio,pendiente_sen_Q_por_decada,n_ciclos_usados,mediana_n_quincenas_reales_por_ciclo,n_ciclos_usados_MK,ciclos_consecutivos,S_MK,tau_MK,p_MK_Hamed_Rao,significativo_p05_sin_ajuste
+Pantano,2897,Seca (dic–mar),0.04580758,0.4580758,9,5,9,True,10,0.2777778,0.3480826,False
+Pantano,2897,Centro lluvioso (may–ago),0.02866756,0.2866756,9,5,9,True,8,0.2222222,0.4655122,False
+Cobertura inundable,244,Seca (dic–mar),0.06911659,0.6911659,9,5,9,True,18,0.5,0.07633274,False
+Cobertura inundable,244,Centro lluvioso (may–ago),0.07660418,0.7660418,9,5,9,True,20,0.5555556,0.04760395,True
+Cuerpo de agua,2946,Seca (dic–mar),0.08801727,0.8801727,9,5,9,True,20,0.5555556,0.04760395,True
+Cuerpo de agua,2946,Centro lluvioso (may–ago),0.1290798,1.290798,9,5,9,True,24,0.6666667,0.01648866,True

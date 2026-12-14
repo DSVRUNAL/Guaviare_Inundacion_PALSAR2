@@ -1,0 +1,73 @@
+periodo,zona,etiqueta_origen,id_sp,Q_tipico_mediana,Q_p10_referencia,Q_p90_referencia,n_anios_referencia
+1,Pantano,1. Pantano,2897,1.075579,0.9155263,1.095383,3
+2,Pantano,1. Pantano,2897,1.104565,0.9468069,2.007915,6
+3,Pantano,1. Pantano,2897,1.41559,1.151375,1.89396,6
+4,Pantano,1. Pantano,2897,1.055949,1.051348,1.081173,3
+5,Pantano,1. Pantano,2897,1.384319,1.19886,1.801908,5
+6,Pantano,1. Pantano,2897,1.182961,1.104202,1.442834,7
+7,Pantano,1. Pantano,2897,1.275079,1.108678,1.53872,4
+8,Pantano,1. Pantano,2897,2.087909,1.694051,2.35581,6
+9,Pantano,1. Pantano,2897,1.442085,1.308835,2.022994,7
+10,Pantano,1. Pantano,2897,1.113267,1.109717,1.120293,3
+11,Pantano,1. Pantano,2897,1.487665,1.289947,1.769993,6
+12,Pantano,1. Pantano,2897,1.957155,1.321992,2.071127,5
+13,Pantano,1. Pantano,2897,1.642294,1.352294,1.935065,6
+14,Pantano,1. Pantano,2897,1.421368,1.37269,1.658967,3
+15,Pantano,1. Pantano,2897,1.415168,1.398867,1.865995,5
+16,Pantano,1. Pantano,2897,1.4797,1.225884,1.813002,7
+17,Pantano,1. Pantano,2897,1.080859,1.080859,1.080859,1
+18,Pantano,1. Pantano,2897,1.86395,1.331145,2.332421,5
+19,Pantano,1. Pantano,2897,1.351835,0.9106641,1.814091,6
+20,Pantano,1. Pantano,2897,1.194477,1.018342,1.370611,2
+21,Pantano,1. Pantano,2897,1.533523,1.191891,1.613456,6
+22,Pantano,1. Pantano,2897,1.605092,1.137659,1.958933,6
+23,Pantano,1. Pantano,2897,1.201225,1.037825,1.585754,3
+24,Pantano,1. Pantano,2897,1.319729,1.020001,2.319531,6
+1,Cobertura inundable,2. Cobertura inundable,244,1.015411,0.8785111,1.035584,3
+2,Cobertura inundable,2. Cobertura inundable,244,1.16953,1.035892,1.58231,6
+3,Cobertura inundable,2. Cobertura inundable,244,1.351242,1.180046,1.624702,6
+4,Cobertura inundable,2. Cobertura inundable,244,1.01434,0.999548,1.054038,3
+5,Cobertura inundable,2. Cobertura inundable,244,1.462693,1.316719,1.726272,5
+6,Cobertura inundable,2. Cobertura inundable,244,1.300682,1.062932,1.815071,7
+7,Cobertura inundable,2. Cobertura inundable,244,1.131899,0.9716641,1.33171,4
+8,Cobertura inundable,2. Cobertura inundable,244,1.651966,1.280372,1.705763,6
+9,Cobertura inundable,2. Cobertura inundable,244,1.205333,0.9750353,1.614067,7
+10,Cobertura inundable,2. Cobertura inundable,244,1.218344,1.006032,1.256049,3
+11,Cobertura inundable,2. Cobertura inundable,244,1.448166,1.122477,1.786966,6
+12,Cobertura inundable,2. Cobertura inundable,244,1.216505,1.014282,1.640568,5
+13,Cobertura inundable,2. Cobertura inundable,244,1.289462,1.098194,1.468755,6
+14,Cobertura inundable,2. Cobertura inundable,244,0.8998228,0.836093,1.161813,3
+15,Cobertura inundable,2. Cobertura inundable,244,1.482249,1.105897,1.62972,5
+16,Cobertura inundable,2. Cobertura inundable,244,1.555727,1.236195,1.726533,7
+17,Cobertura inundable,2. Cobertura inundable,244,0.9991146,0.9991146,0.9991146,1
+18,Cobertura inundable,2. Cobertura inundable,244,1.496347,1.28146,1.604749,5
+19,Cobertura inundable,2. Cobertura inundable,244,1.271832,1.042097,1.597565,6
+20,Cobertura inundable,2. Cobertura inundable,244,0.9711666,0.9162415,1.026092,2
+21,Cobertura inundable,2. Cobertura inundable,244,1.458417,1.174548,1.583773,6
+22,Cobertura inundable,2. Cobertura inundable,244,1.30315,1.115874,1.396937,6
+23,Cobertura inundable,2. Cobertura inundable,244,1.026761,1.00718,1.472021,3
+24,Cobertura inundable,2. Cobertura inundable,244,1.376872,1.193636,1.466223,6
+1,Cuerpo de agua,3. Cuerpo de agua,2946,1.075378,0.9951457,1.319524,3
+2,Cuerpo de agua,3. Cuerpo de agua,2946,1.206215,0.9714055,1.722568,6
+3,Cuerpo de agua,3. Cuerpo de agua,2946,1.318385,1.219578,1.931043,6
+4,Cuerpo de agua,3. Cuerpo de agua,2946,1.101342,0.9972372,1.738429,3
+5,Cuerpo de agua,3. Cuerpo de agua,2946,1.410404,1.279766,1.794278,5
+6,Cuerpo de agua,3. Cuerpo de agua,2946,1.752559,1.089544,1.948241,7
+7,Cuerpo de agua,3. Cuerpo de agua,2946,1.32045,0.9266332,1.904469,4
+8,Cuerpo de agua,3. Cuerpo de agua,2946,1.685077,1.355533,2.138205,6
+9,Cuerpo de agua,3. Cuerpo de agua,2946,1.449808,0.9554515,1.899134,7
+10,Cuerpo de agua,3. Cuerpo de agua,2946,1.051705,1.050089,1.856879,3
+11,Cuerpo de agua,3. Cuerpo de agua,2946,1.566145,1.214879,1.908021,6
+12,Cuerpo de agua,3. Cuerpo de agua,2946,1.441015,0.9161202,1.717646,5
+13,Cuerpo de agua,3. Cuerpo de agua,2946,1.378396,1.013041,1.633077,6
+14,Cuerpo de agua,3. Cuerpo de agua,2946,0.9515869,0.802023,1.141653,3
+15,Cuerpo de agua,3. Cuerpo de agua,2946,1.347535,0.9830651,1.87369,5
+16,Cuerpo de agua,3. Cuerpo de agua,2946,1.423354,1.147255,1.909634,7
+17,Cuerpo de agua,3. Cuerpo de agua,2946,0.9586999,0.9586999,0.9586999,1
+18,Cuerpo de agua,3. Cuerpo de agua,2946,1.516027,1.395574,1.725847,5
+19,Cuerpo de agua,3. Cuerpo de agua,2946,1.289389,1.005545,1.403323,6
+20,Cuerpo de agua,3. Cuerpo de agua,2946,0.9458783,0.9374172,0.9543392,2
+21,Cuerpo de agua,3. Cuerpo de agua,2946,1.417596,1.191844,1.818185,6
+22,Cuerpo de agua,3. Cuerpo de agua,2946,1.346662,1.049504,1.543791,6
+23,Cuerpo de agua,3. Cuerpo de agua,2946,1.566406,1.019807,1.766881,3
+24,Cuerpo de agua,3. Cuerpo de agua,2946,1.578346,1.324959,2.175101,6

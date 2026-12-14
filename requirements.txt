@@ -1,0 +1,14 @@
+# Python 3.10 o posterior. Versiones con las que se ejecutaron los notebooks.
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+matplotlib==3.10.9
+h5py==3.16.0
+geopandas==1.1.4
+pyogrio==0.13.0
+shapely==2.1.2
+rasterio==1.4.4
+scikit-image==0.25.2
+pyarrow==25.0.1
+requests==2.34.2
+jupyterlab
