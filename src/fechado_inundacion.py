@@ -3,7 +3,7 @@ fechado_inundacion.py: inicio, pico y fin de la temporada de inundación de cada
 ====================================================================================
 Proyecto final de Geoprocesamiento · Maestría en Geomática · Universidad Nacional de Colombia
 
-Este módulo se utiliza en el notebook 12 (paso 6 de la metodología, tarea 9). Fecha la temporada
+Este módulo se utiliza en el notebook 08 (paso 6 de la metodología, tarea 9). Fecha la temporada
 de inundación en la serie de Q de cada superpíxel con el método de la semana 13 del curso
 (fenología con series de NDVI), aplicado a la curva de Q en vez de a la del NDVI.
 

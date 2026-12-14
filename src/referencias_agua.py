@@ -3,7 +3,7 @@ referencias_agua.py  --  temporadas con el IDEAM y referencias de validación
 ===========================================================================
 Proyecto final de Geoprocesamiento · Maestría en Geomática · Universidad Nacional de Colombia
 
-Funciones del notebook 04: descarga de las normales climatológicas del IDEAM, reparto de los
+Funciones del notebook 02: descarga de las normales climatológicas del IDEAM, reparto de los
 puntos de validación entre los cuerpos de agua y selección de puntos separados una distancia
 mínima. Incluye también la rasterización del IGAC (rasterizar_referencia), los grupos de
 coberturas del SINCHI (grupo_sinchi), los bloques espaciales (grupos_espaciales) y el guardado

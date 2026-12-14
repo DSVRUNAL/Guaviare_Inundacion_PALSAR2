@@ -23,7 +23,7 @@ La respuesta depende del tiempo: no sale de un mapa, sino de comparar la seca y 
 | Dato | Fuente | Uso |
 |---|---|---|
 | ALOS-2 PALSAR-2 ScanSAR nivel 2.2, HH y HV, 25 m | JAXA, colección `JAXA/ALOS/PALSAR-2/Level2_2/ScanSAR` de Google Earth Engine | Serie de tiempo: 168 fechas de pasada |
-| Sentinel-2 L2A, 10 m | `COPERNICUS/S2_SR_HARMONIZED` de Google Earth Engine (2019 a 2024) y Copernicus Data Space (2016 a 2018) | Revisión a la vista de las zonas (notebook 08) y del cambio de vegetación (notebook 11) |
+| Sentinel-2 L2A, 10 m | `COPERNICUS/S2_SR_HARMONIZED` de Google Earth Engine (2019 a 2024) y Copernicus Data Space (2016 a 2018) | Revisión a la vista de las zonas (notebook 04) y del cambio de vegetación (notebook 07) |
 | Coberturas de la tierra de enero, julio y octubre de 2024 | Instituto SINCHI | Referencia: zonas pantanosas, coberturas inundables y tierra firme |
 | Cuerpos de agua de la cartografía 1:10.000, 2023 | IGAC | Referencia: cuerpos de agua |
 | Lluvia diaria y normales 1991 a 2020 | IDEAM | Temporadas de cada ciclo |
@@ -37,7 +37,7 @@ Los cubos no están en el repositorio. Se descargan y se dejan en estas carpetas
 |---|---|---|---|
 | `ALOS2_2016_2024.h5` (cubo por fecha de pasada) | 843 MB | `CUBOS/` | https://drive.google.com/drive/folders/1CX8XpVzuAf4WBxlrhi23EO2PnjfDRwpD |
 | `CUBO_SENTINEL2_2016_2024.h5` (cubo mensual) | 4,7 GB | `CUBOS/` | https://drive.google.com/drive/folders/1NhbEisaW8Rhpiw2kC8r2mDZSqbtyPZyz |
-| `guaviare_alos2_quincenal_2016_2024.h5` (serie quincenal; la genera el notebook 07) | 825 MB | `resultados/cubos/` | En el paquete `notebooks_07_08.zip` del enlace anterior |
+| `guaviare_alos2_quincenal_2016_2024.h5` (serie quincenal; la genera el notebook 03) | 825 MB | `resultados/cubos/` | En el paquete `notebooks_07_08.zip` del enlace anterior |
 
 ## Vista del cubo
 
@@ -60,13 +60,13 @@ En el radar no hay nubes: el mapa de observaciones válidas (`resultados/figuras
 | Paso | Qué se hace | Notebook | Módulo |
 |---|---|---|---|
 | Cubos | Sentinel-2 mensual y ALOS-2 en Google Earth Engine y Copernicus Data Space | `01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024` | |
-| Referencias | Rasterización del SINCHI y del IGAC, puntos de validación y temporadas del IDEAM | `04_referencias_validacion_y_temporadas` | `referencias_agua` |
-| Serie quincenal | De 168 fechas a 216 quincenas, con `regularize` y `fill_gaps` del curso; mapa de observaciones válidas | `07_serie_quincenal` | `serie_quincenal`, `ts_tools_semana11` |
-| Superpíxeles | SLIC por cobertura sobre la mediana del HH y del HV; 3.040 superpíxeles y 4 zonas de estudio | `08_superpixeles_zonas` | `superpixeles_agua` |
-| Cociente con el control | R = HH ÷ HV de cada superpíxel; Q = R ÷ R del control; firmas por cobertura | `09_Paso7_Series_Superpixeles_Firmas_Guaviare` | `superpixeles_agua` |
-| Año típico y anomalías | Año típico de 2016 a 2023, anomalías de 2024, contraste lluvias ÷ seca por ciclo, pendiente de Sen y Mann-Kendall | `10_Año_tipico_anomalias_Guaviare` | `ts_tools_semana11` |
-| Frecuencia de anomalías | Ciclos con el contraste fuera del rango normal de la tierra firme, COG y GeoParquet, comparación con las referencias y revisiones | `11_frecuencia_anomalias_comparacion` | `frecuencia_anomalias` |
-| Fechado de la temporada | Inicio, pico y fin de la temporada de inundación de cada ciclo en la curva de Q, con las funciones de la semana 13 del curso (fenología) | `12_fechado_temporada_inundacion` | `fechado_inundacion` |
+| Referencias | Rasterización del SINCHI y del IGAC, puntos de validación y temporadas del IDEAM | `02_referencias_validacion_y_temporadas` | `referencias_agua` |
+| Serie quincenal | De 168 fechas a 216 quincenas, con `regularize` y `fill_gaps` del curso; mapa de observaciones válidas | `03_serie_quincenal` | `serie_quincenal`, `ts_tools_semana11` |
+| Superpíxeles | SLIC por cobertura sobre la mediana del HH y del HV; 3.040 superpíxeles y 4 zonas de estudio | `04_superpixeles_zonas` | `superpixeles_agua` |
+| Cociente con el control | R = HH ÷ HV de cada superpíxel; Q = R ÷ R del control; firmas por cobertura | `05_Paso7_Series_Superpixeles_Firmas_Guaviare` | `superpixeles_agua` |
+| Año típico y anomalías | Año típico de 2016 a 2023, anomalías de 2024, contraste lluvias ÷ seca por ciclo, pendiente de Sen y Mann-Kendall | `06_Año_tipico_anomalias_Guaviare` | `ts_tools_semana11` |
+| Frecuencia de anomalías | Ciclos con el contraste fuera del rango normal de la tierra firme, COG y GeoParquet, comparación con las referencias y revisiones | `07_frecuencia_anomalias_comparacion` | `frecuencia_anomalias` |
+| Fechado de la temporada | Inicio, pico y fin de la temporada de inundación de cada ciclo en la curva de Q, con las funciones de la semana 13 del curso (fenología) | `08_fechado_temporada_inundacion` | `fechado_inundacion` |
 
 `ts_tools_semana11.py` es el módulo del curso (semanas 10 y 11), sin cambios.
 
@@ -81,20 +81,20 @@ El método no usa clasificadores ni asigna categorías: detecta, en la serie de 
    ```
 
 2. Descargar los cubos de la tabla "Datos grandes" y dejarlos en `CUBOS/`.
-3. Abrir JupyterLab en la carpeta `notebooks/` y ejecutar los notebooks en orden: 07, 08, 09, 10, 11 y 12. Cada uno lee lo que dejó el anterior en `resultados/`.
+3. Abrir JupyterLab en la carpeta `notebooks/` y ejecutar los notebooks en orden: 03, 04, 05, 06, 07 y 08. Cada uno lee lo que dejó el anterior en `resultados/`.
 
-Los notebooks 01 y 04 no hace falta ejecutarlos: sus salidas ya están en `CUBOS/` (por enlace) y en `datos/validacion`. El 01 necesita una cuenta de Google Earth Engine y una de Copernicus Data Space; las claves se piden por teclado y no quedan escritas. El 04 necesita las capas originales del SINCHI y del IGAC.
+Los notebooks 01 y 02 no hace falta ejecutarlos: sus salidas ya están en `CUBOS/` (por enlace) y en `datos/validacion`. El 01 necesita una cuenta de Google Earth Engine y una de Copernicus Data Space; las claves se piden por teclado y no quedan escritas. El 02 necesita las capas originales del SINCHI y del IGAC.
 
 El cubo por fecha de pasada (`ALOS2_2016_2024.h5`) se construyó en Google Earth Engine con la receta que está en los atributos del archivo: `gamma0 = DN² × 10^(-83/10)`, máscara `MSK(0:2) == 1`, filtro de Lee de 3 × 3 y todas las adquisiciones completas, sin composición en el tiempo.
 
 | Notebook | Entradas | Salidas | Tiempo |
 |---|---|---|---|
-| 07 | `CUBOS/ALOS2_2016_2024.h5`, `datos/fechas_alos2_scansar_asf.csv` | `resultados/cubos/guaviare_alos2_quincenal_2016_2024.h5`, tablas y figuras `guaviare_alos2_*` | 2 a 3 min |
-| 08 | Serie quincenal, `datos/validacion`, `CUBOS/CUBO_SENTINEL2_2016_2024.h5` | `resultados/superpixeles`, tablas y figuras `guaviare_superpixeles_*` y `guaviare_zonas_*` | 1 min |
-| 09 | Serie quincenal, raster y atributos de los superpíxeles | `resultados/paso7_firmas` | 2 min |
-| 10 | `resultados/paso7_firmas` (Q y control), atributos y zonas | `resultados/paso8_anio_tipico` | 1 min |
-| 11 | `resultados/paso8_anio_tipico`, `resultados/paso7_firmas`, superpíxeles, puntos de validación, cubo de Sentinel-2 | `resultados/frecuencia`, tablas `guaviare_frecuencia_*`, `guaviare_comparacion_*` y `guaviare_revision_*` | 1 min |
-| 12 | `resultados/paso7_firmas` (Q y control), `resultados/paso8_anio_tipico` (contraste), atributos y zonas | Tablas y figuras `guaviare_fechado_*` | 1 min |
+| 03 | `CUBOS/ALOS2_2016_2024.h5`, `datos/fechas_alos2_scansar_asf.csv` | `resultados/cubos/guaviare_alos2_quincenal_2016_2024.h5`, tablas y figuras `guaviare_alos2_*` | 2 a 3 min |
+| 04 | Serie quincenal, `datos/validacion`, `CUBOS/CUBO_SENTINEL2_2016_2024.h5` | `resultados/superpixeles`, tablas y figuras `guaviare_superpixeles_*` y `guaviare_zonas_*` | 1 min |
+| 05 | Serie quincenal, raster y atributos de los superpíxeles | `resultados/paso7_firmas` | 2 min |
+| 06 | `resultados/paso7_firmas` (Q y control), atributos y zonas | `resultados/paso8_anio_tipico` | 1 min |
+| 07 | `resultados/paso8_anio_tipico`, `resultados/paso7_firmas`, superpíxeles, puntos de validación, cubo de Sentinel-2 | `resultados/frecuencia`, tablas `guaviare_frecuencia_*`, `guaviare_comparacion_*` y `guaviare_revision_*` | 1 min |
+| 08 | `resultados/paso7_firmas` (Q y control), `resultados/paso8_anio_tipico` (contraste), atributos y zonas | Tablas y figuras `guaviare_fechado_*` | 1 min |
 
 ## Estructura
 
@@ -140,7 +140,7 @@ docs/           artículo y presentación (PDF)
 
 ## Uso de herramientas de inteligencia artificial
 
-Se usó un asistente de inteligencia artificial (Claude, de Anthropic) para escribir y comentar código, revisar la redacción y armar el repositorio. Los autores revisaron cada línea de código y cada afirmación, y responden por ellas.
+Se utilizó Claude de Anthropic para auditar los códigos escritos en los notebooks además de complementar las gráficas y garantizar reproducibilidad al ejecutar todo en un entorno virtualizado por el agente.
 
 ## Fuentes
 

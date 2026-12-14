@@ -3,8 +3,8 @@ frecuencia_anomalias.py: ciclos fuera de lo normal, comparación con las referen
 ================================================================================================
 Proyecto final de Geoprocesamiento · Maestría en Geomática · Universidad Nacional de Colombia
 
-Este módulo se utiliza en el notebook 11. Parte del contraste de cada ciclo de cada superpíxel
-(notebook 10) y de su cobertura de referencia (notebook 08). No clasifica: cuenta en cuántos
+Este módulo se utiliza en el notebook 07. Parte del contraste de cada ciclo de cada superpíxel
+(notebook 06) y de su cobertura de referencia (notebook 04). No clasifica: cuenta en cuántos
 ciclos el contraste de un superpíxel es anómalo frente al de la tierra firme.
 
     rango_normal             rango normal del contraste de cada ciclo, en la tierra firme
@@ -99,7 +99,7 @@ def auc_separacion(grupo, referencia):
 
     Es la probabilidad de que un valor del primer grupo, tomado al azar, sea mayor que uno del
     segundo (los empates cuentan la mitad). 0,5: los dos grupos no se distinguen. Cerca de 1:
-    casi todos los valores del primer grupo son mayores. Es la medida que se usa en el notebook 09.
+    casi todos los valores del primer grupo son mayores. Es la medida que se usa en el notebook 05.
 
     Argumentos
     ----------

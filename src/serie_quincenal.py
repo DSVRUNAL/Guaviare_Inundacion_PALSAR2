@@ -3,7 +3,7 @@ serie_quincenal.py: serie quincenal del cubo de ALOS-2 PALSAR-2 por fecha de pas
 ====================================================================================
 Proyecto final de Geoprocesamiento · Maestría en Geomática · Universidad Nacional de Colombia
 
-Este módulo se utiliza en el notebook 07. Lleva el cubo por fecha de pasada (una capa por
+Este módulo se utiliza en el notebook 03. Lleva el cubo por fecha de pasada (una capa por
 cada fecha en que el satélite pasó sobre la ventana) a una serie regular de quincenas, con
 las funciones de la semana 10 que están en el módulo del curso (ts_tools_semana11.py):
 

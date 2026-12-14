@@ -3,7 +3,7 @@ superpixeles_agua.py: superpíxeles de las coberturas de agua y no agua, y zonas
 =========================================================================================
 Proyecto final de Geoprocesamiento · Maestría en Geomática · Universidad Nacional de Colombia
 
-Este módulo se utiliza en el notebook 08. Tiene dos partes:
+Este módulo se utiliza en el notebook 04. Tiene dos partes:
 
 1. Funciones de la semana 6, copiadas SIN CAMBIOS del notebook de la profesora
    (week6_segmentation_geobia.ipynb), porque allí están definidas dentro del notebook y no en
