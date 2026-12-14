@@ -1,7 +1,7 @@
 # Ciclos de inundación y zonas inundables con series de tiempo de ALOS-2 PALSAR-2
 
 Proyecto final de Geoprocesamiento, 2026-2. Maestría en Geomática, Universidad Nacional de Colombia, sede Bogotá.
-Reto A5 de MapBiomas Agua: los cuerpos de agua pequeños se subestiman y el producto responde poco a las sequías y a las inundaciones.
+Reto A5 de MapBiomas Agua: encontrar una forma en la que identificar las zonas inundables y establecer su temporalidad se haga desde una perspectiva automatizada con resultados confiables.
 
 **Autores:** Gizela Guzmán Lugo, Julián Torres Lozano y David Varon Rojas.
 
@@ -48,7 +48,7 @@ Los dos cubos están en la misma carpeta de Google Drive, compartida en modo de 
 | Sistema de coordenadas | EPSG:32618 (UTM zona 18 norte) | Metros, para medir áreas; es la zona de la ventana |
 | Extensión | 682 × 642 píxeles desde (659.350; 252.525) | La ventana de estudio |
 | Resolución | 25 m | La del producto ScanSAR nivel 2.2 |
-| Periodo | Del 7 de enero de 2016 al 28 de noviembre de 2024: 168 fechas | 9 ciclos: más de los 3 años de datos dentro del año que pide el proyecto |
+| Periodo | Del 7 de enero de 2016 al 28 de noviembre de 2024: 168 fechas | 9 ciclos. El proyecto pide al menos 3 años con varias fechas por año |
 | Paso de tiempo | Quincena (día 1 al 14 y día 15 al fin de mes): 216 quincenas | El satélite repite cada 14 días por trayectoria; con dos trayectorias hay de 0 a 3 pasadas por quincena |
 | Agregación | Mediana de las pasadas de cada quincena | No cambia con un valor extremo |
 | Huecos | Se rellenan los de 1 o 2 quincenas; los más largos quedan sin dato | 131 quincenas reales, 78 rellenadas y 7 sin dato |
@@ -59,9 +59,24 @@ En el radar no hay nubes: el mapa de observaciones válidas (`resultados/figuras
 
 ## Método
 
+### Términos que se usan
+
+- **Ciclo.** Un año hidrológico, de diciembre a noviembre. Hay 9, de 2016 a 2024.
+- **Superpíxel.** Grupo de píxeles vecinos de la misma cobertura y con una señal de radar parecida. Es la unidad de análisis: hay 3.040.
+- **Control.** Un superpíxel de bosque de tierra firme, que no se inunda. Sirve de comparación.
+- **R y Q.** R es la señal HH dividida por la señal HV de un superpíxel. Q es el R del superpíxel dividido por el R del control: si Q vale 1, el superpíxel se ve igual que el control.
+- **Contraste.** El Q de las lluvias (mayo a agosto) dividido por el Q de la seca (diciembre a marzo), en cada ciclo. Mide cuánto cambia el superpíxel entre las dos épocas.
+- **Rango normal.** El intervalo en que queda el contraste del 80% de los superpíxeles de tierra firme en ese ciclo (del percentil 10 al 90).
+- **Ciclo anómalo.** Un ciclo en que el contraste del superpíxel queda fuera del rango normal.
+- **Frecuencia.** El número de ciclos anómalos de un superpíxel, de 0 a 9.
+- **AUC.** La probabilidad de que un superpíxel de una cobertura de agua, tomado al azar, tenga más frecuencia que uno de tierra firme. Con 0,5 no se distinguen; con 1 se distinguen siempre.
+- **Amplitud.** Cuánto sube Q entre el mínimo y el pico de la temporada.
+
+### Pasos
+
 | Paso | Qué se hace | Notebook | Módulo |
 |---|---|---|---|
-| Cubos | Sentinel-2 mensual y ALOS-2 en Google Earth Engine y Copernicus Data Space | `01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024` | |
+| Cubos | Cubo mensual de Sentinel-2 en Google Earth Engine y Copernicus Data Space. El cubo de ALOS-2 por fecha de pasada se construyó en Google Earth Engine con la receta de la sección "Cómo ejecutar" | `01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024` | |
 | Referencias | Rasterización del SINCHI y del IGAC, puntos de validación y temporadas del IDEAM | `02_referencias_validacion_y_temporadas` | `referencias_agua` |
 | Serie quincenal | De 168 fechas a 216 quincenas, con `regularize` y `fill_gaps` del curso; mapa de observaciones válidas | `03_serie_quincenal` | `serie_quincenal`, `ts_tools_semana11` |
 | Superpíxeles | SLIC por cobertura sobre la mediana del HH y del HV; 3.040 superpíxeles y 4 zonas de estudio | `04_superpixeles_zonas` | `superpixeles_agua` |
@@ -108,7 +123,7 @@ notebooks/      un notebook por bloque de pasos
 datos/          entradas pequeñas: fechas de pasada, referencias rasterizadas, puntos de validación, IDEAM
 CUBOS/          cubos (por enlace)
 resultados/     figuras, tablas, superpíxeles (COG, File GDB), frecuencia (COG, GeoParquet, File GDB)
-docs/           artículo y presentación (PDF)
+docs/           artículo (PDF y Word) y presentación (PDF, PowerPoint y HTML)
 ```
 
 ## Resultados
@@ -118,9 +133,9 @@ docs/           artículo y presentación (PDF)
 - **En cada ciclo**, el contraste entre las lluvias y la seca queda fuera del rango normal de la tierra firme en el 33% al 61% de las zonas pantanosas y en el 31% al 66% de los cuerpos de agua, frente al 20% de la tierra firme.
 - **Frecuencia.** Tienen 4 o más ciclos anómalos, de 9, el 67% de las zonas pantanosas, el 69% de los cuerpos de agua, el 29% de las coberturas inundables y el 12% de la tierra firme (por azar se espera el 9%).
 - **Comparación con las referencias.** AUC de Mann-Whitney de la frecuencia frente a la tierra firme: 0,86 en las zonas pantanosas y en los cuerpos de agua y 0,69 en las coberturas inundables. Con los 1.268 puntos de validación que tienen frecuencia: 0,90.
-- **Fechas de la temporada.** Con la regla del 20% de la amplitud (semana 13), la temporada de Q empieza a mediados de febrero (mediana del 14 al 25 de febrero, según la cobertura), llega al pico el 15 de mayo y termina del 7 al 14 de septiembre. El calendario es el mismo en las cuatro coberturas; cambia la amplitud: 0,58 en las zonas pantanosas y 0,65 en los cuerpos de agua, frente a 0,33 en la tierra firme.
-- **Tendencia.** Las pendientes de Sen de las tres zonas de agua son positivas (de 0,03 a 0,13 por año); después de la corrección de Holm ninguna es significativa al 5%.
-- **Revisión.** El HV de las coberturas de agua baja de 2,5 a 3,9 dB entre 2016 y 2024 y su NDVI de Sentinel-2 baja de 0,12 a 0,45: el nivel de Q y su tendencia reflejan en parte un cambio de la vegetación. El contraste dentro de cada ciclo no depende de ese cambio.
+- **Fechas de la temporada.** La temporada en que sube Q empieza a mediados de febrero (mediana del 14 al 25 de febrero, según la cobertura), llega al pico el 15 de mayo y termina del 7 al 14 de septiembre. El inicio y el fin se toman donde la curva pasa por el 20% de su amplitud, como en el notebook de fenología de la semana 13 del curso. El calendario es el mismo en las cuatro coberturas; cambia la amplitud: 0,58 en las zonas pantanosas y 0,65 en los cuerpos de agua, frente a 0,33 en la tierra firme.
+- **Tendencia.** Las pendientes de Sen de Q en las tres zonas de estudio con agua (pantano, cobertura inundable y cuerpo de agua) son positivas (de 0,03 a 0,13 por año); después de la corrección de Holm ninguna es significativa al 5%.
+- **Revisión.** Entre 2016 y 2024 el HV de las coberturas de agua baja entre 2,5 y 3,9 dB y su NDVI de Sentinel-2 baja entre 0,12 y 0,45 unidades. Por eso el nivel de Q y su tendencia reflejan en parte un cambio de la vegetación. El contraste no depende de ese cambio, porque se calcula dentro de cada ciclo.
 
 ## Formatos de salida
 
@@ -134,11 +149,11 @@ docs/           artículo y presentación (PDF)
 
 ## Limitaciones
 
-- El control baja su HH en 2023 y 2024; el contraste dentro del ciclo no lo recibe, pero el nivel y la tendencia sí.
+- El control baja su HH en 2023 y 2024. Eso no cambia el contraste, que se calcula dentro de cada ciclo, pero sí el nivel de Q y su tendencia.
 - Las referencias son de 2023 y 2024 y las superficies cambiaron durante el periodo.
 - Cada temporada de cada ciclo tiene una mediana de 5 quincenas reales.
 - A 25 m, los cuerpos de agua de menos de 0,56 ha (9 píxeles) quedan sin frecuencia.
-- Las fechas del inicio y del fin de la temporada dependen del umbral (con f = 0,5 el inicio se mueve de 11 a 48 días) y tienen un margen de al menos una quincena. El pico es la fecha más firme.
+- Las fechas del inicio y del fin de la temporada dependen del umbral: si se usa el 50% de la amplitud en vez del 20%, el inicio se mueve de 11 a 48 días. Además tienen un margen de al menos una quincena. El pico es la fecha más firme.
 
 ## Uso de herramientas de inteligencia artificial
 
