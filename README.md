@@ -11,7 +11,7 @@ Reto A5 de MapBiomas Agua: los cuerpos de agua pequeños se subestiman y el prod
 
 La respuesta depende del tiempo: no sale de un mapa, sino de comparar la seca y las lluvias de cada uno de los 9 ciclos, y de contar en cuántos ciclos la zona se comporta distinto que la tierra firme.
 
-**Hipótesis.** Una zona que se inunda tiene más ciclos con el contraste fuera de lo normal que la tierra firme.
+**Hipótesis.** Las zonas inundables tienen cambios en la señal de radar entre la época seca y la de lluvias, por tanto la identificación de las zonas inundables se puede extender hacia su temporalidad: en cuántos ciclos se repite el cambio y en qué fechas empieza y termina la temporada de inundación.
 
 ## Área y periodo
 
@@ -35,9 +35,11 @@ Los cubos no están en el repositorio. Se descargan y se dejan en estas carpetas
 
 | Archivo | Tamaño | Carpeta | Enlace |
 |---|---|---|---|
-| `ALOS2_2016_2024.h5` (cubo por fecha de pasada) | 843 MB | `CUBOS/` | https://drive.google.com/drive/folders/1CX8XpVzuAf4WBxlrhi23EO2PnjfDRwpD |
-| `CUBO_SENTINEL2_2016_2024.h5` (cubo mensual) | 4,7 GB | `CUBOS/` | https://drive.google.com/drive/folders/1NhbEisaW8Rhpiw2kC8r2mDZSqbtyPZyz |
-| `guaviare_alos2_quincenal_2016_2024.h5` (serie quincenal; la genera el notebook 03) | 825 MB | `resultados/cubos/` | En el paquete `notebooks_07_08.zip` del enlace anterior |
+| `ALOS2_2016_2024.h5` (cubo por fecha de pasada) | 843 MB | `CUBOS/` | https://drive.google.com/drive/folders/10Kz-Kj9ogRsU0MyfrM3llitSR0WjSfC0 |
+| `CUBO_SENTINEL2_2016_2024.h5` (cubo mensual) | 4,7 GB | `CUBOS/` | https://drive.google.com/drive/folders/10Kz-Kj9ogRsU0MyfrM3llitSR0WjSfC0 |
+| `guaviare_alos2_quincenal_2016_2024.h5` (serie quincenal) | 825 MB | `resultados/cubos/` | No se descarga: la genera el notebook 03 con el cubo de ALOS-2 |
+
+Los dos cubos están en la misma carpeta de Google Drive, compartida en modo de solo lectura. Para abrirla se inicia sesión con una cuenta de la Universidad Nacional de Colombia.
 
 ## Vista del cubo
 
