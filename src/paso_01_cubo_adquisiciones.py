@@ -186,6 +186,12 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
     # Si falta información orbital, no se fusionan escenas distintas por accidente.
     # Evitar unir escenas de órbitas, haces, fechas o polarizaciones distintas.
     def clave_grupo(r):
+        """Clave que agrupa las escenas de una misma adquisición.
+
+        Recibe una fila del catálogo (r) y devuelve una tupla con la fecha, la dirección, la
+        trayectoria, el haz, la antena y las polarizaciones. Si a la escena le falta la trayectoria,
+        la dirección o el haz, devuelve una clave propia para que quede sola.
+        """
         # si a la escena le falta la trayectoria, la dirección o el haz,
         if pd.isna(r['trayectoria']) or r['direccion']=='SIN_DATO' or r['haz']=='SIN_DATO':
             return ('ESCENA_INDIVIDUAL', r['id'])                                 # se deja sola, con su propio identificador
@@ -234,6 +240,12 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
 
     # Filtro Lee sobre potencia lineal; mantiene bordes al ponderar la varianza local.
     def lee3x3(p):
+        """Filtro de Lee en una ventana de 3 × 3 píxeles, para reducir el moteado.
+
+        Recibe una imagen de Earth Engine en potencia lineal (p) y devuelve la imagen filtrada:
+        media local + peso × (valor - media), donde el peso sale de la varianza local y del número
+        de vistas (LEE_ENL). Conserva la máscara de la imagen original.
+        """
         kernel = ee.Kernel.square(radius=1, units='pixels', normalize=False)      # vecindario cuadrado de 3 × 3 píxeles
         # Estimar la potencia media dentro de la ventana 3×3.
         media = p.reduceNeighborhood(ee.Reducer.mean(), kernel)
@@ -249,6 +261,12 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
 
     # Crear una banda enmascarada si una polarización no existe en una escena.
     def banda_o_vacia(im, nombre):
+        """Banda de una escena, o una banda vacía si la escena no la tiene.
+
+        Recibe la escena (im) y el nombre de la banda. Devuelve esa banda como número decimal o, si
+        no existe, una imagen sin datos con el mismo nombre, para que todas las escenas tengan las
+        mismas bandas.
+        """
         sin = ee.Image.constant(0).toFloat().updateMask(ee.Image.constant(0))     # imagen vacía (toda sin dato)
         return ee.Image(ee.Algorithms.If(im.bandNames().contains(nombre),         # si la escena tiene esa banda,
                                          # se toma; si no, se usa la imagen vacía con ese nombre
@@ -257,6 +275,13 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
 
     # Aplicar máscara, calibración y Lee condicional a cada escena.
     def preparar_escena(im):
+        """Prepara una escena: máscara, calibración a gamma cero y filtro de Lee.
+
+        Recibe una escena de la colección y devuelve una imagen con HH, HV, VV y VH en potencia
+        lineal (DN² × 10^(-8,3)) y el ángulo de incidencia en grados (LIN_deg). Solo quedan los
+        píxeles válidos según la banda MSK, y el filtro de Lee se aplica cuando la escena no viene
+        ya filtrada de origen.
+        """
         # Interpretar los tres bits inferiores de MSK como píxel válido.
         valido = im.select('MSK').toInt().bitwiseAnd(7).eq(1)
         # Leer FilterApplied para no duplicar un filtro aplicado en origen.
@@ -284,6 +309,12 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
 
     # Unir escenas compatibles de una adquisición y formar HH/HV.
     def imagen_adquisicion(g):
+        """Mosaico de las escenas de una adquisición, listo para descargar.
+
+        Recibe el grupo de escenas de una pasada (g) y devuelve una imagen con las bandas del cubo
+        (HH, HV, el cociente HH_HV, VV, VH y LIN_deg), recortada al área de estudio y con -9999
+        donde no hay dato. No mezcla escenas de fechas distintas.
+        """
         cc = (ee.ImageCollection(COLECCION)                                       # de la colección,
               .filter(ee.Filter.inList('system:index', g['ids']))                 # las escenas de esta adquisición,
               .sort('system:index')                                               # en orden,
@@ -322,6 +353,13 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
 
     # Crear estructura HDF5 o verificar que una descarga parcial tenga el mismo catálogo.
     def inicializar_h5():
+        """Crea el cubo HDF5 vacío o comprueba el que ya existe.
+
+        Si el archivo no existe, guarda los atributos (fuente, malla, calibración y huellas del
+        catálogo y de los parámetros), la máscara del área, los datos de cada adquisición, los
+        contadores por bloque y una matriz por banda llena de NaN. Si ya existe, comprueba que
+        sea del mismo catálogo y de la misma configuración; si no lo es, se detiene sin sobrescribirlo.
+        """
         nuevo = not H5_PATH.exists()                                              # ¿el archivo todavía no existe?
         with h5py.File(H5_PATH, 'a') as h5:                                       # abre el HDF5 (lo crea si no existe)
             # La primera ejecución reserva todas las bandas, los metadatos y los estados.
@@ -401,6 +439,13 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
     # Las descargas fallidas se documentan y se pueden reanudar posteriormente.
     # Descargar un GeoTIFF para una ventana y comprobar que coincide con la malla.
     def obtener_bloque(img, ventana, sesion):
+        """Descarga de Earth Engine un bloque de la imagen, alineado con la malla del cubo.
+
+        Recibe la imagen de la adquisición, la ventana del bloque y la sesión de descargas.
+        Devuelve los datos del bloque como arreglo (bandas, filas, columnas) y se detiene si el
+        tamaño, el sistema de coordenadas o la alineación del GeoTIFF descargado no coinciden con
+        los del cubo.
+        """
         x0,y0,x1,y1 = ventana_bounds(ventana, TR)                                 # límites del bloque en metros
         tf = ventana_transform(ventana, TR)                                       # transformación del bloque
         # Una solicitud por bloque; el tamaño sin comprimir permanece bajo el límite de GEE.
@@ -441,6 +486,13 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
 
     # Recorrer adquisiciones y bloques; repetir únicamente los bloques incompletos.
     def ejecutar_descargas():
+        """Descarga bloque por bloque todas las adquisiciones y las escribe en el cubo.
+
+        Salta las adquisiciones y los bloques que ya están bajados, de modo que la descarga se
+        puede retomar. Cada bloque se reintenta varias veces; al terminar una adquisición guarda
+        sus píxeles válidos y su estado (OK_HH_HV, OK_HH, OK_OTRAS_POL, SIN_COBERTURA o PARCIAL).
+        Los bloques que fallaron quedan anotados en un CSV de errores.
+        """
         errores=[]                                                                # lista de los bloques que fallaron
         with requests.Session() as sesion, h5py.File(H5_PATH,'r+') as h5:         # abre una sesión de descargas y el cubo para escribir
             for g in grupos:                                                      # para cada adquisición:
@@ -522,6 +574,11 @@ def construir_cubo_completo_desde_earth_engine(RAIZ, RUTA_AOI, RUTA_REFERENCIA, 
     # Registra el porcentaje espacial por banda y el estado de cada pasada.
     # Registrar para cada adquisición la cobertura de HH, HV y HH/HV.
     def crear_inventario():
+        """Tabla con una fila por adquisición: cobertura de cada banda, estado y bloques bajados.
+
+        Lee solo los metadatos y los contadores del cubo, guarda la tabla en un CSV, muestra las
+        primeras fechas y devuelve la tabla (pandas.DataFrame).
+        """
         tabla=[]                                                                  # una fila por adquisición
         # Leer únicamente metadatos y contadores almacenados.
         with h5py.File(H5_PATH,'r') as h5:
@@ -594,6 +651,7 @@ MESES_ES = ("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",              
 
 
 def _texto(v):                                                                    # pasa a texto un valor del HDF5
+    """Pasa a texto un valor leído del HDF5 (los bytes se decodifican como UTF-8)."""
     if isinstance(v, (bytes, np.bytes_)):                                         # si viene como bytes,
         return v.decode("utf-8", errors="replace")                                # se decodifica
     return str(v)                                                                 # si no, se convierte a texto
@@ -627,6 +685,11 @@ def localizar_cubo(ruta=None, base=None):                                       
 
 # Lee una columna del HDF5; si no existe, utiliza valores vacíos controlados.
 def _campo(h5, nombre, n, default=""):
+    """Lee del cubo un dato con un valor por adquisición y lo devuelve como lista de textos.
+
+    Si el cubo no tiene ese dato, devuelve el valor por defecto repetido n veces; si el dato no
+    tiene n filas, se detiene con un mensaje.
+    """
     if nombre not in h5:                                                          # si el cubo no tiene ese dato,
         return [default] * n                                                      # devuelve el valor por defecto para todas las fechas
     d = h5[nombre]                                                                # el dato en el cubo
@@ -788,6 +851,12 @@ def crear_resumen_mensual(detalle, anio_inicio=2016, anio_fin=2024):
 
 # Agrupa los conteos mensuales y conserva los totales por año.
 def crear_resumen_anual(mensual):
+    """Resumen por año a partir del resumen mensual.
+
+    Recibe la tabla mensual y devuelve una tabla con los totales de cada año (adquisiciones,
+    fechas distintas, completas, pendientes, sin cobertura y con HH y HV) y el número de meses
+    con adquisiciones.
+    """
     # columnas que se suman por año:
     columnas = ["n_adquisiciones_cubo", "n_fechas_distintas", "n_adquisiciones_completas",
                 "n_pendientes_o_parciales", "n_sin_cobertura", "n_con_HH_y_HV"]   # adquisiciones, fechas, completas, pendientes, sin cobertura y con HH y HV
@@ -801,6 +870,11 @@ def crear_resumen_anual(mensual):
 
 # Ordena el número de adquisiciones en una matriz año por mes.
 def crear_matriz_mensual(mensual):
+    """Matriz de años por meses con el número de adquisiciones del cubo.
+
+    Recibe la tabla mensual y devuelve una tabla con una fila por año y una columna por mes
+    (los 12 meses, con 0 donde no hay adquisiciones).
+    """
     # Convertir el resumen mensual a matriz para consultar rápidamente fechas.
     matriz = mensual.pivot(index="anio", columns="mes", values="n_adquisiciones_cubo")
     # completa los 12 meses, pone 0 donde no hay y deja números enteros
@@ -880,6 +954,7 @@ def exportar_inventario_excel(detalle, mensual, anual, matriz, carpeta_salida,
     ET.register_namespace("", ns)                                                 # se usa sin prefijo en el XML
 
     def letra_columna(n):                                                         # letra de la columna de Excel para un número (1 = A, 27 = AA)
+        """Letra de la columna de Excel que corresponde a un número (1 = A, 27 = AA)."""
         texto = ""                                                                # empieza vacío
         while n:                                                                  # mientras quede número:
             n, resto = divmod(n - 1, 26)                                          # cociente y resto de dividir por 26
@@ -887,10 +962,17 @@ def exportar_inventario_excel(detalle, mensual, anual, matriz, carpeta_salida,
         return texto                                                              # devuelve las letras
 
     def texto_seguro(valor):                                                      # deja un texto apto para XML
+        """Texto apto para XML: sin caracteres de control y con 32.767 caracteres como máximo."""
         # Elimina caracteres prohibidos en XML 1.0.
         return re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F]", "", str(valor))[:32767]
 
     def valor_excel(valor, columna):                                              # convierte un valor al tipo y al texto que entiende Excel
+        """Convierte un valor al tipo y al texto con que Excel lo guarda.
+
+        Devuelve una pareja (tipo, valor): "n" para números y fechas (las fechas como número de
+        días desde el 30 de diciembre de 1899), "b" para verdadero o falso, "inlineStr" para texto,
+        y (None, None) cuando la celda queda vacía.
+        """
         if valor is None or valor is pd.NA or valor is pd.NaT:                    # si no hay valor,
             return None, None                                                     # la celda queda vacía
         if isinstance(valor, np.generic):                                         # si es un número de numpy,
@@ -913,6 +995,11 @@ def exportar_inventario_excel(detalle, mensual, anual, matriz, carpeta_salida,
         return "inlineStr", texto_seguro(valor)                                   # en los demás casos, como texto
 
     def xml_hoja(tabla):                                                          # arma el XML de una hoja a partir de una tabla
+        """Arma el XML de una hoja de Excel a partir de una tabla.
+
+        Recibe un pandas.DataFrame y devuelve los bytes del XML de la hoja, con la primera fila
+        inmovilizada y los anchos de las columnas.
+        """
         raiz_hoja = ET.Element(f"{{{ns}}}worksheet")                              # elemento raíz de la hoja
         vistas = ET.SubElement(raiz_hoja, f"{{{ns}}}sheetViews")                  # vistas de la hoja
         # una vista sin líneas de cuadrícula,
@@ -1028,6 +1115,7 @@ def exportar_inventario_excel(detalle, mensual, anual, matriz, carpeta_salida,
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>''' 
     def serializar(obj):                                                          # convierte un elemento XML en bytes
+        """Convierte un elemento XML en bytes, con la declaración de XML al inicio."""
         return ET.tostring(obj, encoding="utf-8", xml_declaration=True)           # con la declaración de XML al inicio
 
     # Guardar el archivo Excel con el formato OOXML estándar.
@@ -1070,6 +1158,7 @@ BANDAS_ORIGEN = ("HH", "HV", "HH_HV", "VV", "VH", "LIN_deg")                    
 
 # Convierte cadenas de h5py a texto estándar de Python.
 def decodificar(valor):
+    """Pasa a texto un valor leído del HDF5 (los bytes se decodifican como UTF-8)."""
     if isinstance(valor, (bytes, np.bytes_)):                                     # si viene como bytes,
         return valor.decode("utf-8", errors="replace")                            # se decodifica
     return str(valor)                                                             # si no, se convierte a texto
@@ -1099,6 +1188,12 @@ def localizar_original(ruta=None):                                              
 
 # Revisa forma temporal/espacial y presencia de HH, HV y máscara del AOI.
 def _validar_origen(f):
+    """Comprueba que el cubo completo tenga la estructura esperada.
+
+    Recibe el archivo HDF5 abierto y revisa que existan HH, HV, fecha y AOI_mask, y que las
+    bandas, la máscara y las fechas tengan tamaños compatibles. Devuelve el número de
+    adquisiciones, el alto y el ancho; si algo no coincide, se detiene con un mensaje.
+    """
     # Asegurar que los datasets obligatorios estén presentes.
     for nombre in ("HH", "HV", "fecha", "AOI_mask"):
         if nombre not in f:                                                       # si al cubo le falta ese dato,
@@ -1217,6 +1312,13 @@ def inventariar_hh_hv(ruta_original, anio_inicial=2016, anio_final=2024,
 
 # Copia cada dataset y solo los índices elegidos; mantiene compresión y atributos.
 def _subconjunto_de_dataset(origen, salida, nombre, indices, n_total, bloque_filas):
+    """Copia un dato del cubo completo al cubo nuevo, solo con las adquisiciones elegidas.
+
+    origen y salida son los archivos HDF5 abiertos, nombre es el dato, indices son las
+    posiciones de las adquisiciones elegidas y n_total el número de adquisiciones del original.
+    La máscara del área y los datos sin eje de fechas se copian completos; las bandas se copian
+    por bloques de bloque_filas filas, con los mismos bloques, compresión y atributos.
+    """
     ds = origen[nombre]                                                           # el dato en el cubo completo
     if not isinstance(ds, h5py.Dataset):                                          # si no es un arreglo (es un grupo),
         # El HDF5 del notebook original tiene datasets en la raíz, no grupos.
@@ -1390,6 +1492,11 @@ class VisorCubosALOS2:
     """Interfaz para explorar original, filtrado y quincenal desde un mismo notebook."""
 
     def __init__(self, rutas: dict[str, Path | str]):                             # recibe los cubos que se pueden ver (nombre y ruta)
+        """Prepara el visor con los cubos que existen en el disco.
+
+        rutas es un diccionario con el nombre y la ruta de cada cubo. Se detiene si falta
+        ipywidgets o si ninguno de los archivos existe.
+        """
         try:                                                                      # intenta
             import ipywidgets as widgets                                          # cargar los controles de Jupyter
         except ImportError as e:                                                  # si no están instalados,
@@ -1406,6 +1513,11 @@ class VisorCubosALOS2:
         self._crear_controles()                                                   # crea los controles
 
     def _cargar_metadatos(self, ruta):                                            # lee los datos generales de un cubo
+        """Lee del cubo los datos generales que usa el visor.
+
+        Guarda en el objeto las bandas disponibles, el tamaño, las fechas y los datos de cada capa
+        (trayectoria, dirección, estado y cobertura, entre otros), sin cargar las imágenes.
+        """
         self.ruta_activa = Path(ruta)                                             # guarda cuál cubo está activo
         with h5py.File(self.ruta_activa, 'r') as f:                               # abre el cubo solo para leer
             self.bandas = [b for b in ETIQUETAS if b in f and f[b].ndim == 3]     # bandas que el visor reconoce y que el cubo tiene
@@ -1418,6 +1530,7 @@ class VisorCubosALOS2:
                 # se detiene con un mensaje
                 raise ValueError('El eje temporal no coincide con la forma de los rasters.')
             def obtener(nombre, defecto=''):                                      # lee un dato por capa; si el cubo no lo tiene, usa un valor por defecto
+                """Lee del cubo un dato por capa como lista de textos; si no existe, repite el valor por defecto."""
                 # (los valores se pasan a texto)
                 return [decodificar(x) for x in f[nombre][:]] if nombre in f else [defecto]*self.n
             self.trayectorias = obtener('trayectoria')                            # trayectoria de cada capa
@@ -1455,6 +1568,7 @@ class VisorCubosALOS2:
                     self.extent = (c, c+a*self.ancho, ff+e*self.alto, ff)         # límites: izquierda, derecha, abajo y arriba
 
     def _crear_controles(self):                                                   # crea los controles del visor
+        """Crea los controles del visor (listas, botones y casillas) y el panel que los reúne."""
         w = self.w                                                                # módulo de los controles
         # lista para escoger el cubo,
         self.fuente = w.Dropdown(options=[(nombre, str(r)) for nombre,r in self.rutas.items()],
@@ -1517,6 +1631,7 @@ class VisorCubosALOS2:
         self._actualizar_listas()                                                 # llena las listas por primera vez
 
     def _actualizar_listas(self):                                                 # llena las listas de años, trayectorias y variables
+        """Llena las listas de años, trayectorias y variables con lo que tiene el cubo activo y vuelve a armar las fechas."""
         self._actualizando = True                                                 # se avisa que se están cambiando los controles
         try:                                                                      # intenta:
             # años disponibles, con la opción Todos
@@ -1535,6 +1650,7 @@ class VisorCubosALOS2:
         self._recargar_fechas()                                                   # se arma la lista de fechas
 
     def _cambiar_fuente(self, change):                                            # cuando se escoge otro cubo
+        """Responde cuando se escoge otro cubo: lee sus datos generales y actualiza las listas."""
         if self._actualizando or not change['new']:                               # si se están cambiando los controles o no hay cubo,
             return                                                                # no hace nada
         self._actualizando = True                                                 # se avisa que se están cambiando los controles
@@ -1545,11 +1661,13 @@ class VisorCubosALOS2:
         self._actualizar_listas()                                                 # se llenan otra vez las listas
 
     def _cobertura(self, i, b):                                                   # texto con la cobertura de una capa y una banda
+        """Texto con el porcentaje de cobertura de la capa i en la banda b, o 'no calculada' si el cubo no lo trae."""
         if b in self.coberturas:                                                  # si se conoce la cobertura,
             return f'{self.coberturas[b][i]:.1f}%'                                # se devuelve como porcentaje con un decimal
         return 'no calculada'                                                     # si no, se dice que no está calculada
 
     def _etiqueta(self, i):                                                       # texto que identifica una capa en las listas
+        """Texto que identifica la capa i en las listas: número, fecha, trayectoria, observaciones y cobertura."""
         periodo = (f" a {self.fines[i]}" if self.fines[i] else '')                # fecha final del periodo, si la hay
         obs = f' · n={self.n_obs[i]}' if self.n_obs is not None else ''           # número de observaciones, si lo hay
         # número de la capa, fecha, trayectoria,
@@ -1557,6 +1675,7 @@ class VisorCubosALOS2:
                 f'{obs} · cobertura {self._cobertura(i,"HH_HV")}')                # observaciones y cobertura de HH y HV
 
     def _indices(self):                                                           # capas que cumplen los filtros
+        """Posiciones de las capas que cumplen los filtros de año, trayectoria, completas y con datos."""
         resultado=[]                                                              # lista de resultado
         for i in range(self.n):                                                   # para cada capa:
             # si se escogió un año y la fecha no es de ese año,
@@ -1578,6 +1697,7 @@ class VisorCubosALOS2:
         return resultado                                                          # devuelve las capas
 
     def _recargar_fechas(self, *_):                                               # vuelve a armar las listas de fechas según los filtros
+        """Vuelve a armar las listas de fechas según los filtros, conserva la selección si sigue disponible y redibuja."""
         if self._actualizando:                                                    # si se están cambiando los controles,
             return                                                                # no hace nada
         self._actualizando = True                                                 # se avisa que se están cambiando los controles
@@ -1600,6 +1720,7 @@ class VisorCubosALOS2:
         self._dibujar()                                                           # se redibuja
 
     def _leer(self, i, banda):                                                    # lee una capa de una banda
+        """Lee la capa i de una banda y deja sin dato (NaN) lo no válido y lo que queda fuera del área."""
         with h5py.File(self.ruta_activa, 'r') as f:                               # abre el cubo solo para leer
             z = np.asarray(f[banda][i], dtype='float32').copy()                   # la capa como números decimales
         inval = ~np.isfinite(z) | (z == -9999)                                    # no válidos: no finitos o con el valor de relleno
@@ -1612,6 +1733,7 @@ class VisorCubosALOS2:
 
     @staticmethod                                                                 # función que no usa los datos del visor
     def _limites(z):                                                              # límites de color de una capa
+        """Límites de color de una capa: percentiles 2 y 98 de sus valores con dato (None si no hay datos)."""
         data = z[np.isfinite(z)]                                                  # valores con dato
         if not len(data):                                                         # si no hay ninguno,
             return None                                                           # no hay límites
@@ -1621,6 +1743,7 @@ class VisorCubosALOS2:
         return lo, hi                                                             # devuelve los límites
 
     def _plot(self, ax, cax, z, titulo, banda, limites):                          # dibuja una capa en un eje, con su barra de color
+        """Dibuja una capa en un eje, con su título y su barra de color."""
         ax.set_title(titulo, fontsize=10)                                         # título
         ax.set_facecolor('#EEF1F5')                                               # fondo gris claro donde no hay dato
         if self.extent:                                                           # si se conocen los límites del mapa:
@@ -1651,6 +1774,11 @@ class VisorCubosALOS2:
                      if banda=='HH_HV' else 'γ⁰ lineal', fontsize=9)              # o potencia lineal, según la banda
 
     def _dibujar(self, *_):                                                       # dibuja los dos mapas con lo que está escogido
+        """Dibuja los dos mapas con lo que está escogido en los controles.
+
+        Según el modo, compara dos variables de una fecha o una variable en dos fechas (con los
+        mismos límites de color), y actualiza el texto con los datos de las capas y los avisos.
+        """
         if self._actualizando:                                                    # si se están cambiando los controles,
             return                                                                # no hace nada
         comparar_fechas = self.modo.value == 'fechas'                             # ¿se comparan dos fechas?
@@ -1706,12 +1834,14 @@ class VisorCubosALOS2:
                 print(f'Error visualizando capas: {type(e).__name__}: {e}')       # se muestra el error
 
     def _mover(self, paso):                                                       # pasa a la fecha anterior o a la siguiente
+        """Pasa a la fecha anterior o a la siguiente de la lista (paso = -1 o 1), sin salirse de ella."""
         ids = [i for _,i in self.fecha1.options]                                  # posiciones de las fechas de la lista
         if self.fecha1.value in ids:                                              # si la fecha escogida está en la lista,
             k = ids.index(self.fecha1.value)                                      # su lugar en la lista
             self.fecha1.value = ids[max(0, min(len(ids)-1, k+paso))]              # se pasa al lugar siguiente o anterior, sin salirse de la lista
 
     def mostrar(self):                                                            # muestra el visor
+        """Muestra el panel del visor en el notebook y devuelve el propio visor."""
         display(self.panel)                                                       # muestra el panel
         return self                                                               # devuelve el visor
 
