@@ -97,16 +97,16 @@ Este cubo no entra en el cálculo de la frecuencia ni de las fechas. Se usa en d
 
 | Paso | Qué se hace | Notebook | Módulo |
 |---|---|---|---|
-| Cubos | Cubo mensual de Sentinel-2 en Google Earth Engine y Copernicus Data Space (notebook 01). Cubo de ALOS-2 por fecha de pasada en Google Earth Engine, con el inventario de adquisiciones y la selección de las fechas con HH y HV (notebook 01_1): es el cubo del análisis | `01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024` y `01_1_Cubo_ALOS2_por_fecha` | `paso_01_cubo_adquisiciones` |
-| Referencias | Rasterización del SINCHI y del IGAC, puntos de validación y temporadas del IDEAM | `02_referencias_validacion_y_temporadas` | `referencias_agua` |
-| Serie quincenal | De 168 fechas a 216 quincenas, con `regularize` y `fill_gaps` del curso; mapa de observaciones válidas | `03_serie_quincenal` | `serie_quincenal`, `ts_tools_semana11` |
-| Superpíxeles | SLIC por cobertura sobre la mediana del HH y del HV; 3.040 superpíxeles y 4 zonas de estudio | `04_superpixeles_zonas` | `superpixeles_agua` |
-| Cociente con el control | R = HH ÷ HV de cada superpíxel; Q = R ÷ R del control; firmas por cobertura | `05_Paso7_Series_Superpixeles_Firmas_Guaviare` | `superpixeles_agua` |
-| Año típico y anomalías | Año típico de 2016 a 2023, anomalías de 2024, contraste lluvias ÷ seca por ciclo, pendiente de Sen y Mann-Kendall | `06_Año_tipico_anomalias_Guaviare` | `ts_tools_semana11` |
-| Frecuencia de anomalías | Ciclos con el contraste fuera del rango normal de la tierra firme, COG y GeoParquet, comparación con las referencias y revisiones | `07_frecuencia_anomalias_comparacion` | `frecuencia_anomalias` |
-| Fechado de la temporada | Inicio, pico y fin de la temporada de inundación de cada ciclo en la curva de Q, con las funciones de la semana 13 del curso (fenología) | `08_fechado_temporada_inundacion` | `fechado_inundacion` |
+| Cubos | Cubo mensual de Sentinel-2 en Google Earth Engine y Copernicus Data Space (notebook 01). Cubo de ALOS-2 por fecha de pasada en Google Earth Engine, con el inventario de adquisiciones y la selección de las fechas con HH y HV (notebook 01_1): es el cubo del análisis | [01](notebooks/01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024.ipynb)<br>[01_1](notebooks/01_1_Cubo_ALOS2_por_fecha.ipynb) | [paso\_01\_<wbr>cubo\_<wbr>adquisiciones](src/paso_01_cubo_adquisiciones.py) |
+| Referencias | Rasterización del SINCHI y del IGAC, puntos de validación y temporadas del IDEAM | [02](notebooks/02_referencias_validacion_y_temporadas.ipynb) | [referencias\_<wbr>agua](src/referencias_agua.py) |
+| Serie quincenal | De 168 fechas a 216 quincenas, con `regularize` y `fill_gaps` del curso; mapa de observaciones válidas | [03](notebooks/03_serie_quincenal.ipynb) | [serie\_<wbr>quincenal](src/serie_quincenal.py)<br>[ts\_tools\_<wbr>semana11](src/ts_tools_semana11.py) |
+| Superpíxeles | SLIC por cobertura sobre la mediana del HH y del HV; 3.040 superpíxeles y 4 zonas de estudio | [04](notebooks/04_superpixeles_zonas.ipynb) | [superpixeles\_<wbr>agua](src/superpixeles_agua.py) |
+| Cociente con el control | R = HH ÷ HV de cada superpíxel; Q = R ÷ R del control; firmas por cobertura | [05](notebooks/05_Paso7_Series_Superpixeles_Firmas_Guaviare.ipynb) | [superpixeles\_<wbr>agua](src/superpixeles_agua.py) |
+| Año típico y anomalías | Año típico de 2016 a 2023, anomalías de 2024, contraste lluvias ÷ seca por ciclo, pendiente de Sen y Mann-Kendall | [06](notebooks/06_A%C3%B1o_tipico_anomalias_Guaviare.ipynb) | [ts\_tools\_<wbr>semana11](src/ts_tools_semana11.py) |
+| Frecuencia de anomalías | Ciclos con el contraste fuera del rango normal de la tierra firme, COG y GeoParquet, comparación con las referencias y revisiones | [07](notebooks/07_frecuencia_anomalias_comparacion.ipynb) | [frecuencia\_<wbr>anomalias](src/frecuencia_anomalias.py) |
+| Fechado de la temporada | Inicio, pico y fin de la temporada de inundación de cada ciclo en la curva de Q, con las funciones de la semana 13 del curso (fenología) | [08](notebooks/08_fechado_temporada_inundacion.ipynb) | [fechado\_<wbr>inundacion](src/fechado_inundacion.py) |
 
-`ts_tools_semana11.py` es el módulo del curso (semanas 10 y 11), sin cambios.
+En la columna Notebook va el número del notebook y en la columna Módulo el archivo de `src`; los dos son enlaces al archivo. `ts_tools_semana11.py` es el módulo del curso (semanas 10 y 11), sin cambios.
 
 El método no usa clasificadores ni asigna categorías: detecta, en la serie de cada superpíxel, los ciclos en que su cambio entre la seca y las lluvias es anómalo frente al de la tierra firme, y cuenta cuántas veces ocurre.
 
