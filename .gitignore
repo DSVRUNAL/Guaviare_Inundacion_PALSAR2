@@ -9,3 +9,6 @@ __pycache__/
 # Credenciales: nunca van al repositorio
 credenciales*
 .env
+
+# Guía de estudio para la exposición: no va al repositorio
+guia_exposicion.html

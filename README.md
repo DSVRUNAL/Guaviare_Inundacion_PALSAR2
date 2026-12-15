@@ -7,9 +7,9 @@ Reto A5 de MapBiomas Agua: encontrar una forma en la que identificar las zonas i
 
 ## Pregunta
 
-¿Las zonas que las referencias marcan como agua o como inundables en una ventana del Guaviare cambian entre la época seca y la de lluvias de forma distinta que la tierra firme, y ese cambio se repite de un ciclo a otro entre 2016 y 2024?
+¿Las zonas inundables tienen cambios en la señal de radar entre la época seca y la de lluvias que permitan extender su identificación hacia su temporalidad: en cuántos ciclos se repite el cambio y en qué fechas empieza y termina la temporada de inundación?
 
-La respuesta depende del tiempo: no sale de un mapa, sino de comparar la seca y las lluvias de cada uno de los 9 ciclos, y de contar en cuántos ciclos la zona se comporta distinto que la tierra firme.
+La respuesta depende del tiempo: no sale de un mapa de una sola fecha, sino de comparar la época seca y la de lluvias de cada uno de los 9 ciclos de 2016 a 2024 en una ventana del Guaviare, y de establecer en cuántos ciclos y en qué fechas una zona cambia de forma diferente a la tierra firme.
 
 **Hipótesis.** Las zonas inundables tienen cambios en la señal de radar entre la época seca y la de lluvias, por tanto la identificación de las zonas inundables se puede extender hacia su temporalidad: en cuántos ciclos se repite el cambio y en qué fechas empieza y termina la temporada de inundación.
 
@@ -43,6 +43,10 @@ Los dos cubos están en la misma carpeta de Google Drive, compartida en modo de 
 
 ## Vista del cubo
 
+El proyecto tiene dos cubos. El análisis se hace con el de ALOS-2 PALSAR-2. El de Sentinel-2 se usa solo para visualización.
+
+### Cubo de ALOS-2 PALSAR-2 (el del análisis)
+
 | Parámetro | Valor | Por qué |
 |---|---|---|
 | Sistema de coordenadas | EPSG:32618 (UTM zona 18 norte) | Metros, para medir áreas; es la zona de la ventana |
@@ -56,6 +60,23 @@ Los dos cubos están en la misma carpeta de Google Drive, compartida en modo de 
 | Máscara y filtro | Bits 0 a 2 de la banda MSK iguales a 1; filtro de Lee de 3 × 3 (4 vistas) | Solo datos válidos y menos moteado |
 
 En el radar no hay nubes: el mapa de observaciones válidas (`resultados/figuras/guaviare_alos2_quincenas_observaciones_validas.png`) es uniforme, con 131 quincenas reales en cada píxel.
+
+### Cubo de Sentinel-2 (solo para visualización)
+
+| Parámetro | Valor | Por qué |
+|---|---|---|
+| Sistema de coordenadas | EPSG:32618 (UTM zona 18 norte) | El mismo del cubo de radar, para sobreponerlos |
+| Extensión | 1.704 × 1.605 píxeles desde (659.350; 252.530) | La misma ventana de estudio |
+| Resolución | 10 m | La de las bandas visibles y del infrarrojo cercano |
+| Periodo | De enero de 2016 a diciembre de 2024: 108 meses | El mismo periodo del radar |
+| Paso de tiempo | Mes | Una composición por mes junta varias escenas y reduce los píxeles tapados por nubes |
+| Agregación | Mediana de los píxeles válidos de las escenas del mes (de 0 a 8 escenas por mes) | No cambia con un valor extremo |
+| Variables | Reflectancia de las bandas B02, B03, B04, B08, B11 y B12, y los índices NDWI, MNDWI y AWEIsh | Color natural, falso color e índices de agua |
+| Máscara | Clases 2, 4, 5, 6 y 7 de la banda SCL: se quitan nubes, sombras de nube, cirros y píxeles defectuosos | Solo superficie visible |
+| Huecos | No se rellenan: sin dato donde no hubo observación válida | 106 meses con imagen y 2 sin imagen (marzo de 2016 y abril de 2017) |
+| Fuente | Google Earth Engine (80 meses) y Copernicus Data Space (28 meses, todos de 2016 a 2018) | La fuente de cada mes queda guardada en el cubo (`month_source`) |
+
+Este cubo no entra en el cálculo de la frecuencia ni de las fechas. Se usa en dos revisiones: mirar las cuatro zonas de estudio en febrero y agosto de 2024 (notebook 04) y revisar con el NDVI de un mes seco por ciclo que la vegetación cambió (notebook 07).
 
 ## Método
 
@@ -98,7 +119,7 @@ El método no usa clasificadores ni asigna categorías: detecta, en la serie de 
    ```
 
 2. Descargar los cubos de la tabla "Datos grandes" y dejarlos en `CUBOS/`.
-3. Abrir JupyterLab en la carpeta `notebooks/` y ejecutar los notebooks en orden: 03, 04, 05, 06, 07 y 08. Cada uno lee lo que dejó el anterior en `resultados/`.
+3. Abrir JupyterLab en la carpeta `notebooks/` y ejecutar los notebooks en orden: 03, 04, 05, 06, 07 y 08. Cada uno lee solo lo que dejaron los anteriores en `resultados/`; ninguno depende de uno posterior.
 
 Los notebooks 01 y 02 no hace falta ejecutarlos: sus salidas ya están en `CUBOS/` (por enlace) y en `datos/validacion`. El 01 necesita una cuenta de Google Earth Engine y una de Copernicus Data Space; las claves se piden por teclado y no quedan escritas. El 02 necesita las capas originales del SINCHI y del IGAC.
 
@@ -106,9 +127,9 @@ El cubo por fecha de pasada (`ALOS2_2016_2024.h5`) se construyó en Google Earth
 
 | Notebook | Entradas | Salidas | Tiempo |
 |---|---|---|---|
-| 03 | `CUBOS/ALOS2_2016_2024.h5`, `datos/fechas_alos2_scansar_asf.csv` | `resultados/cubos/guaviare_alos2_quincenal_2016_2024.h5`, tablas y figuras `guaviare_alos2_*` | 2 a 3 min |
-| 04 | Serie quincenal, `datos/validacion`, `CUBOS/CUBO_SENTINEL2_2016_2024.h5` | `resultados/superpixeles`, tablas y figuras `guaviare_superpixeles_*` y `guaviare_zonas_*` | 1 min |
-| 05 | Serie quincenal, raster y atributos de los superpíxeles | `resultados/paso7_firmas` | 2 min |
+| 03 | `CUBOS/ALOS2_2016_2024.h5`, `datos/fechas_alos2_scansar_asf.csv` | `resultados/cubos/guaviare_alos2_quincenal_2016_2024.h5`, tabla de observaciones (`guaviare_alos2_quincenas_observaciones.csv`) y figuras `guaviare_alos2_*` | 1 a 2 min |
+| 04 | Serie quincenal y tabla de observaciones del 03, `datos/validacion`, `CUBOS/CUBO_SENTINEL2_2016_2024.h5` | `resultados/superpixeles`, tablas y figuras `guaviare_superpixeles_*` y `guaviare_zonas_*`, y la serie de las cuatro zonas (`guaviare_alos2_quincenal_zonas.csv`) | 1 min |
+| 05 | Serie quincenal, tabla de observaciones, raster y atributos de los superpíxeles, serie de las cuatro zonas | `resultados/paso7_firmas` | 2 min |
 | 06 | `resultados/paso7_firmas` (Q y control), atributos y zonas | `resultados/paso8_anio_tipico` | 1 min |
 | 07 | `resultados/paso8_anio_tipico`, `resultados/paso7_firmas`, superpíxeles, puntos de validación, cubo de Sentinel-2 | `resultados/frecuencia`, tablas `guaviare_frecuencia_*`, `guaviare_comparacion_*` y `guaviare_revision_*` | 1 min |
 | 08 | `resultados/paso7_firmas` (Q y control), `resultados/paso8_anio_tipico` (contraste), atributos y zonas | Tablas y figuras `guaviare_fechado_*` | 1 min |
