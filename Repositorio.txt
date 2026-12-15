@@ -1,0 +1,8 @@
+Proyecto final de Geoprocesamiento 2026-2
+Ciclos de inundación y zonas inundables en una ventana del Guaviare con series de tiempo de ALOS-2 PALSAR-2
+
+Todo el contenido del proyecto se encuentra en el siguiente repositorio de GitHub:
+
+https://github.com/DSVRUNAL/Guaviare_Inundacion_PALSAR2
+
+En el repositorio se encuentran la presentación (docs/presentacion_final.pdf y docs/presentacion_final.html), los notebooks, los módulos con las funciones (src), los datos de referencia y los resultados. El archivo README indica el orden de ejecución y el enlace de descarga de los cubos.

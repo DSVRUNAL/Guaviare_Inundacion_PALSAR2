@@ -32,7 +32,7 @@ import pandas as pd                                                     # tablas
 from src import ts_tools_semana11 as tt                                 # funciones del curso (semanas 10 y 11), sin cambios
 
 
-def leer_cubo_fechas(ruta, variables=("HH", "HV")):
+def leer_cubo_fechas(ruta, variables=("HH", "HV")):                               # lee del cubo las variables y los datos de cada fecha de pasada
     """Lee el cubo por fecha de pasada.
 
     El cubo tiene una capa por fecha, en potencia lineal (gamma cero), y una tabla de
@@ -66,16 +66,16 @@ def leer_cubo_fechas(ruta, variables=("HH", "HV")):
                 "trayectoria": texto("trayectoria"),                    #   136 o 137 (descendentes), 44 o 45 (ascendentes)
                 "direccion": texto("direccion"),                        #   Descending o Ascending
                 "cobertura_pct": f["cobertura_comun_HH_HV_pct"][:],     #   % de la ventana con HH y HV válidos
-            }),
+            }),                                                                   # fin de la tabla
             "ventana": f["AOI_mask"][:],                                # máscara de la ventana: 1 dentro, 0 fuera
             "transform_gdal": tuple(float(v) for v in f.attrs["transform_gdal"]),   # esquina y píxel de la malla, como tupla de números
-        }
+        }                                                                         # fin del resultado
         for nombre in variables:                                        # cada variable pedida (HH, HV)
             cubo[nombre] = f[nombre][:]                                 # [:] lee toda la variable a la memoria
     return cubo                                                         # el diccionario completo
 
 
-def tabla_fechas(fechas, quincenas):
+def tabla_fechas(fechas, quincenas):                                              # tabla con una fila por quincena: ciclo, número de quincena y pasadas
     """Número de fechas de pasada que caen en cada quincena.
 
     Argumentos
@@ -98,7 +98,7 @@ def tabla_fechas(fechas, quincenas):
     return pd.DataFrame({"quincena": quincenas, "ciclo": ciclo, "numero": numero, "fechas": conteo.values})   # una fila por quincena
 
 
-def serie_quincenal(valores, fechas, quincenas, max_gap=2, filas_bloque=60):
+def serie_quincenal(valores, fechas, quincenas, max_gap=2, filas_bloque=60):      # lleva una variable del cubo por fecha a quincenas
     """Lleva una variable del cubo por fecha a quincenas, con regularize y fill_gaps (semana 10).
 
     El cubo se procesa por bloques de filas para no llenar la memoria. Para cada bloque:
@@ -145,7 +145,7 @@ def serie_quincenal(valores, fechas, quincenas, max_gap=2, filas_bloque=60):
     return {"valor": valor, "n_obs": n_obs, "n_rellenos": n_rellenos}   # los tres resultados
 
 
-def guardar_serie_quincenal(ruta, variables, n_obs, quincenas, receta):
+def guardar_serie_quincenal(ruta, variables, n_obs, quincenas, receta):           # guarda la serie quincenal en un HDF5
     """Escribe la serie quincenal en HDF5, con la organización de save_cube_hdf5 (semana 10).
 
     Contenido del archivo:
@@ -184,7 +184,7 @@ def guardar_serie_quincenal(ruta, variables, n_obs, quincenas, receta):
                          compression="gzip", compression_opts=4, shuffle=True)       # y la misma compresión
 
 
-def leer_serie_quincenal(ruta, variables=("HH", "HV", "R")):
+def leer_serie_quincenal(ruta, variables=("HH", "HV", "R")):                      # lee la serie quincenal del HDF5
     """Lee la serie quincenal guardada con guardar_serie_quincenal.
 
     Resultado

@@ -111,7 +111,7 @@ def threshold_dates_v2(t, y, f=THRESHOLD):
 # PARTE 2 · FUNCIONES PROPIAS
 # ====================================================================================================
 
-def curva_superpixel(q, reales, invertir=False):
+def curva_superpixel(q, reales, invertir=False):                                  # prepara la curva de Q de un superpíxel para fecharla
     """Curva de un superpíxel lista para fechar: Q dividido por su mediana.
 
     Al dividir por la mediana todas las curvas quedan alrededor de 1, y la prominencia mínima de
@@ -136,6 +136,7 @@ def curva_superpixel(q, reales, invertir=False):
     return (valores / valores.median()).to_numpy(dtype=float)           # dividida por su mediana
 
 
+# fecha las temporadas de una curva: inicio, pico, fin, duración y amplitud
 def fechar_temporadas(curva, quincenas, f=THRESHOLD, prominence=MIN_PROMINENCE, distance=MIN_DISTANCE):
     """Inicio, pico y fin de cada temporada de una curva, con las funciones de la semana 13.
 

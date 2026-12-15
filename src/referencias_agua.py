@@ -17,10 +17,11 @@ El módulo se estructura en tres partes, separadas por líneas con el signo "=":
     PARTE 3   Referencias en la malla y guardado en COG
 """
 
-import numpy as np
-import pandas as pd
+import numpy as np                                                                # arreglos numéricos
+import pandas as pd                                                               # tablas y fechas
 
 URL_NORMALES = "https://www.datos.gov.co/resource/nsz2-kzcq.json"     # Normales Climatológicas de Colombia (IDEAM)
+# nombres cortos de los meses, como vienen en la tabla del IDEAM
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 
@@ -28,7 +29,7 @@ MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "
 # PARTE 1 · NORMALES CLIMATOLÓGICAS DEL IDEAM
 # ====================================================================================================
 
-def normales_ideam(departamentos, lon, lat, url=URL_NORMALES):
+def normales_ideam(departamentos, lon, lat, url=URL_NORMALES):                    # baja las normales climatológicas del IDEAM de unos departamentos
     """Descargar las normales climatológicas del IDEAM de unos departamentos y medir su distancia a un punto.
 
     Las normales son las medias mensuales de periodos de 30 años (1961-1990, 1971-2000, 1981-2010
@@ -48,22 +49,23 @@ def normales_ideam(departamentos, lon, lat, url=URL_NORMALES):
     pandas.DataFrame con una fila por estación, parámetro y periodo; los meses en columnas
     (ene a dic, en las unidades de cada parámetro) y la distancia al punto en km.
     """
-    import requests
-    lista = ",".join(f"'{d}'" for d in departamentos)
+    import requests                                                               # consultas por internet (solo se necesita aquí)
+    lista = ",".join(f"'{d}'" for d in departamentos)                             # lista de departamentos para el filtro
+    # consulta al portal de datos abiertos, con hasta 50.000 filas
     filas = requests.get(url, params={"$limit": 50000, "$where": f"departamento in ({lista})"}, timeout=300).json()
-    tabla = pd.DataFrame(filas)
-    for columna in MESES + ["anual", "longitud", "latitud"]:
-        tabla[columna] = pd.to_numeric(tabla[columna], errors="coerce")
+    tabla = pd.DataFrame(filas)                                                   # respuesta como tabla
+    for columna in MESES + ["anual", "longitud", "latitud"]:                      # para cada mes, el total anual y las coordenadas,
+        tabla[columna] = pd.to_numeric(tabla[columna], errors="coerce")           # se pasa de texto a número
     # distancia aproximada en km: un grado de latitud mide 111,32 km; el de longitud se reduce con el coseno de la latitud
     tabla["distancia_km"] = 111.32 * np.hypot((tabla["longitud"] - lon) * np.cos(np.radians(lat)), tabla["latitud"] - lat)
-    return tabla
+    return tabla                                                                  # devuelve la tabla
 
 
 # ====================================================================================================
 # PARTE 2 · PUNTOS DE VALIDACIÓN
 # ====================================================================================================
 
-def repartir(total, capacidad):
+def repartir(total, capacidad):                                                   # reparte un total de puntos en partes iguales entre unidades con capacidad limitada
     """Repartir un total de puntos en partes iguales entre unidades con capacidad limitada.
 
     Cada unidad (por ejemplo, un cuerpo de agua) recibe la misma cantidad de puntos, salvo las que
@@ -82,22 +84,22 @@ def repartir(total, capacidad):
     -------
     numpy array de int con los puntos de cada unidad.
     """
-    capacidad = np.asarray(capacidad, dtype=int)
-    asignados = np.zeros(len(capacidad), dtype=int)
-    restante = min(int(total), int(capacidad.sum()))
-    while restante > 0:
+    capacidad = np.asarray(capacidad, dtype=int)                                  # capacidad de cada unidad, como enteros
+    asignados = np.zeros(len(capacidad), dtype=int)                               # puntos asignados a cada unidad (empiezan en 0)
+    restante = min(int(total), int(capacidad.sum()))                              # puntos por repartir: el total, sin pasar de la capacidad de todas
+    while restante > 0:                                                           # mientras queden puntos por repartir:
         abiertas = np.where(asignados < capacidad)[0]                    # unidades que aún pueden recibir puntos
-        cuota = max(restante // len(abiertas), 1)
-        for i in abiertas:
-            extra = min(cuota, capacidad[i] - asignados[i], restante)
-            asignados[i] += extra
-            restante -= extra
-            if restante == 0:
-                break
-    return asignados
+        cuota = max(restante // len(abiertas), 1)                                 # cuota por unidad en esta ronda (al menos 1)
+        for i in abiertas:                                                        # para cada unidad que todavía tiene cupo:
+            extra = min(cuota, capacidad[i] - asignados[i], restante)             # lo que recibe: la cuota, sin pasar de su cupo ni de lo que queda
+            asignados[i] += extra                                                 # se le suma
+            restante -= extra                                                     # y se descuenta de lo que queda
+            if restante == 0:                                                     # si ya no queda nada,
+                break                                                             # termina
+    return asignados                                                              # devuelve los puntos de cada unidad
 
 
-def elegir_separados(x, y, n, distancia, rng):
+def elegir_separados(x, y, n, distancia, rng):                                    # elige al azar puntos que queden separados entre sí
     """Elegir al azar hasta ``n`` puntos que estén separados al menos ``distancia`` entre sí.
 
     Los candidatos se recorren en orden aleatorio y se acepta uno si no hay otro punto aceptado a
@@ -115,28 +117,28 @@ def elegir_separados(x, y, n, distancia, rng):
     -------
     numpy array con las posiciones (en x, y) de los puntos elegidos.
     """
-    elegidos, celdas = [], {}
-    for i in rng.permutation(len(x)):
-        cx, cy = int(x[i] // distancia), int(y[i] // distancia)
-        cerca = False
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                for j in celdas.get((cx + dx, cy + dy), []):
-                    if (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2 < distancia ** 2:
-                        cerca = True
-        if not cerca:
-            elegidos.append(i)
-            celdas.setdefault((cx, cy), []).append(i)
-            if len(elegidos) == n:
-                break
-    return np.array(elegidos, dtype=int)
+    elegidos, celdas = [], {}                                                     # puntos elegidos y celdas donde quedaron
+    for i in rng.permutation(len(x)):                                             # se recorren los candidatos en orden aleatorio:
+        cx, cy = int(x[i] // distancia), int(y[i] // distancia)                   # celda del candidato (el lado de la celda es la distancia mínima)
+        cerca = False                                                             # al inicio no tiene ningún punto cerca
+        for dx in (-1, 0, 1):                                                     # se revisan las 9 celdas vecinas:
+            for dy in (-1, 0, 1):                                                 # (tres en x por tres en y)
+                for j in celdas.get((cx + dx, cy + dy), []):                      # para cada punto ya elegido en esa celda,
+                    if (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2 < distancia ** 2:  # si está a menos de la distancia mínima,
+                        cerca = True                                              # el candidato queda descartado
+        if not cerca:                                                             # si no tiene ninguno cerca:
+            elegidos.append(i)                                                    # se elige
+            celdas.setdefault((cx, cy), []).append(i)                             # y se anota en su celda
+            if len(elegidos) == n:                                                # si ya se tienen los n puntos,
+                break                                                             # termina
+    return np.array(elegidos, dtype=int)                                          # devuelve las posiciones de los puntos elegidos
 
 
 # ====================================================================================================
 # PARTE 3 · REFERENCIAS EN LA MALLA Y GUARDADO EN COG
 # ====================================================================================================
 
-def grupo_sinchi(codigo, cobertura):
+def grupo_sinchi(codigo, cobertura):                                              # grupo de revisión de una cobertura del SINCHI
     """Grupo de revisión de una cobertura del SINCHI (leyenda CORINE adaptada para Colombia).
 
         "zonas pantanosas y mosaicos húmedos" : códigos 411 y 2444.
@@ -153,16 +155,16 @@ def grupo_sinchi(codigo, cobertura):
     -------
     str
     """
-    if codigo in (411, 2444):
-        return "zonas pantanosas y mosaicos húmedos"
-    if codigo == 334:
-        return "zonas quemadas"
-    if "inundable" in str(cobertura):
-        return "coberturas inundables"
-    return "tierra firme y otras"
+    if codigo in (411, 2444):                                                     # si el código es 411 o 2444,
+        return "zonas pantanosas y mosaicos húmedos"                              # es una zona pantanosa o un mosaico húmedo
+    if codigo == 334:                                                             # si el código es 334,
+        return "zonas quemadas"                                                   # es una zona quemada
+    if "inundable" in str(cobertura):                                             # si el nombre de la cobertura dice "inundable",
+        return "coberturas inundables"                                            # es una cobertura inundable
+    return "tierra firme y otras"                                                 # en los demás casos, es tierra firme
 
 
-def rasterizar_referencia(agua, otros, transform, shape, margen_m=20):
+def rasterizar_referencia(agua, otros, transform, shape, margen_m=20):            # pasa los polígonos de referencia a etiquetas sobre la malla del cubo
     """Convertir la cartografía de referencia en una imagen de etiquetas sobre la malla del cubo.
 
     Cada píxel recibe una de tres etiquetas:
@@ -190,21 +192,22 @@ def rasterizar_referencia(agua, otros, transform, shape, margen_m=20):
     ids : numpy array int32 (filas, columnas)
         Posición (desde 1) del cuerpo de ``agua`` al que pertenece cada píxel; 0 fuera de ellos.
     """
-    from rasterio.features import rasterize
+    from rasterio.features import rasterize                                       # rasterización de polígonos (solo se necesita aquí)
 
     etiquetas = np.zeros(shape, dtype="uint8")                           # todo inicia como no agua
-    todos = list(agua.geometry) + list(otros.geometry)
+    todos = list(agua.geometry) + list(otros.geometry)                            # todos los polígonos: los de agua y los que no se usan
     zona_excluida = [g.buffer(margen_m) for g in todos]                  # polígonos ampliados con el margen
-    if zona_excluida:
+    if zona_excluida:                                                             # si hay zona excluida:
+        # se rasteriza
         excluido = rasterize([(g, 1) for g in zona_excluida], out_shape=shape, transform=transform, fill=0, dtype="uint8")
-        etiquetas[excluido == 1] = 255
+        etiquetas[excluido == 1] = 255                                            # y esos píxeles quedan con 255 (excluido)
     # Los cuerpos de agua se rasterizan con su posición en la tabla (1, 2, 3...) para identificarlos.
     ids = rasterize([(g, i + 1) for i, g in enumerate(agua.geometry)], out_shape=shape, transform=transform, fill=0, dtype="int32")
-    etiquetas[ids > 0] = 1
-    return etiquetas, ids
+    etiquetas[ids > 0] = 1                                                        # los píxeles de un cuerpo de agua quedan con 1
+    return etiquetas, ids                                                         # devuelve las etiquetas y el número del cuerpo de cada píxel
 
 
-def grupos_espaciales(shape, tam_px, n_grupos=5, semilla=42):
+def grupos_espaciales(shape, tam_px, n_grupos=5, semilla=42):                     # divide la zona en bloques cuadrados y los reparte en grupos
     """Dividir la zona en bloques cuadrados y repartir los bloques en grupos.
 
     Los píxeles vecinos se parecen entre sí (autocorrelación espacial). Por eso los puntos de
@@ -227,18 +230,18 @@ def grupos_espaciales(shape, tam_px, n_grupos=5, semilla=42):
     grupo : numpy array int32 (filas, columnas), grupo (0 a n_grupos - 1) de cada píxel.
     """
     filas, columnas = np.indices(shape)                                  # fila y columna de cada píxel
-    n_col_bloques = int(np.ceil(shape[1] / tam_px))
+    n_col_bloques = int(np.ceil(shape[1] / tam_px))                               # número de bloques a lo ancho
     bloque = (filas // tam_px) * n_col_bloques + (columnas // tam_px)    # número de bloque, de 0 en adelante
-    n_bloques = int(bloque.max()) + 1
-    rng = np.random.default_rng(semilla)
+    n_bloques = int(bloque.max()) + 1                                             # número total de bloques
+    rng = np.random.default_rng(semilla)                                          # generador de números aleatorios con semilla fija, para que se pueda repetir
     # np.arange(n_bloques) % n_grupos reparte los grupos 0, 1, 2, 3, 4, 0, 1... (el mismo número de
     # bloques en cada grupo) y rng.permutation los desordena al azar.
     grupo_de_bloque = rng.permutation(np.arange(n_bloques) % n_grupos)
     grupo = grupo_de_bloque[bloque]                                      # grupo de cada píxel
-    return bloque.astype("int32"), grupo.astype("int32")
+    return bloque.astype("int32"), grupo.astype("int32")                          # devuelve el bloque y el grupo de cada píxel
 
 
-def guardar_cog(path, bandas, transform, crs, nodata=None, nombres=None):
+def guardar_cog(path, bandas, transform, crs, nodata=None, nombres=None):         # guarda una o varias capas como GeoTIFF optimizado para la nube (COG)
     """Guardar una o varias capas como GeoTIFF optimizado para la nube (COG).
 
     Un COG es un GeoTIFF organizado en bloques y con versiones reducidas (overviews), de modo que
@@ -258,15 +261,17 @@ def guardar_cog(path, bandas, transform, crs, nodata=None, nombres=None):
     -------
     None. El archivo queda escrito en el disco.
     """
-    import rasterio
+    import rasterio                                                               # lectura y escritura de rasters (solo se necesita aquí)
 
-    bandas = np.asarray(bandas)
-    if bandas.ndim == 2:
+    bandas = np.asarray(bandas)                                                   # capas como arreglo
+    if bandas.ndim == 2:                                                          # si es una sola capa,
         bandas = bandas[None]                                            # una sola capa -> (1, filas, columnas)
+    # perfil del archivo: formato COG, tamaño, número de capas,
     perfil = {"driver": "COG", "height": bandas.shape[1], "width": bandas.shape[2], "count": bandas.shape[0],
+              # tipo de dato, sistema de coordenadas, malla, valor sin dato
               "dtype": bandas.dtype.name, "crs": crs, "transform": transform, "nodata": nodata,
-              "compress": "deflate"}
-    with rasterio.open(path, "w", **perfil) as destino:
-        destino.write(bandas)
-        for i, nombre in enumerate(nombres or [], start=1):
-            destino.set_band_description(i, nombre)
+              "compress": "deflate"}                                              # y compresión
+    with rasterio.open(path, "w", **perfil) as destino:                           # abre el archivo para escribir
+        destino.write(bandas)                                                     # escribe las capas
+        for i, nombre in enumerate(nombres or [], start=1):                       # para cada nombre,
+            destino.set_band_description(i, nombre)                               # se pone como descripción de su banda

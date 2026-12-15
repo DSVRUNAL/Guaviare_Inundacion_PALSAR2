@@ -29,7 +29,7 @@ from src import ts_tools_semana11 as tt                                 # funcio
 
 
 
-def rango_normal(contraste, es_tierra_firme, percentiles=(10, 90)):
+def rango_normal(contraste, es_tierra_firme, percentiles=(10, 90)):               # rango normal de cada ciclo: percentiles del contraste de la tierra firme
     """Rango normal del contraste de cada ciclo, calculado en la tierra firme.
 
     La tierra firme no se inunda: lo que cambia su contraste de un ciclo a otro es la variación
@@ -54,7 +54,7 @@ def rango_normal(contraste, es_tierra_firme, percentiles=(10, 90)):
                          "alto": tierra.quantile(percentiles[1] / 100)})  # percentil alto de cada ciclo
 
 
-def frecuencia(contraste, rango_ciclo):
+def frecuencia(contraste, rango_ciclo):                                           # cuenta en cuántos ciclos el contraste queda fuera del rango normal
     """Número de ciclos en que el contraste queda fuera del rango normal de ese ciclo.
 
     Argumentos
@@ -74,7 +74,7 @@ def frecuencia(contraste, rango_ciclo):
     return (fuera != 0).sum(axis=1).rename("F"), fuera                  # ciclos fuera del rango, y el detalle por ciclo
 
 
-def prob_por_azar(umbral, n_ciclos=9, p=0.2):
+def prob_por_azar(umbral, n_ciclos=9, p=0.2):                                     # probabilidad de tener ese número de ciclos anómalos, o más, solo por azar
     """Probabilidad de que una zona sin agua quede fuera de lo normal en umbral o más ciclos.
 
     En cada ciclo, el 20% de la tierra firme queda fuera de su rango del 80% central por
@@ -94,7 +94,7 @@ def prob_por_azar(umbral, n_ciclos=9, p=0.2):
     return float(binom.sf(umbral - 1, n_ciclos, p))                     # sf(k) = P(X > k), de modo que sf(umbral - 1) = P(X >= umbral)
 
 
-def auc_separacion(grupo, referencia):
+def auc_separacion(grupo, referencia):                                            # AUC de Mann-Whitney entre un grupo y la referencia
     """AUC de Mann-Whitney entre dos grupos de valores.
 
     Es la probabilidad de que un valor del primer grupo, tomado al azar, sea mayor que uno del
@@ -113,7 +113,7 @@ def auc_separacion(grupo, referencia):
     return float(u / (len(grupo) * len(referencia)))                    # U dividido por el número de pares
 
 
-def raster_por_superpixel(valores, etiquetas, sin_dato=0, dtype="uint8"):
+def raster_por_superpixel(valores, etiquetas, sin_dato=0, dtype="uint8"):         # pinta en la malla el valor de cada superpíxel
     """Lleva un valor por superpíxel a la malla: cada píxel toma el valor de su superpíxel.
 
     Argumentos
@@ -132,7 +132,7 @@ def raster_por_superpixel(valores, etiquetas, sin_dato=0, dtype="uint8"):
     return tabla[etiquetas]                                             # cada píxel busca la casilla de su etiqueta
 
 
-def mediana_cobertura_ciclo(tabla, cobertura, ciclo):
+def mediana_cobertura_ciclo(tabla, cobertura, ciclo):                             # mediana de una variable por cobertura y ciclo
     """Mediana de una variable por cobertura y ciclo.
 
     Primero resume cada cobertura en cada quincena (mediana entre sus superpíxeles) y después
@@ -155,7 +155,7 @@ def mediana_cobertura_ciclo(tabla, cobertura, ciclo):
     return por_quincena.groupby(ciclo).median()                             # mediana de las quincenas de cada ciclo
 
 
-def tendencia_por_ciclo(series):
+def tendencia_por_ciclo(series):                                                  # pendiente de Sen y Mann-Kendall de series con un valor por ciclo
     """Pendiente de Sen y prueba de Mann-Kendall de varias series con un valor por ciclo.
 
     Usa sens_slope y mann_kendall_hamed_rao de la semana 11, sin cambios.
@@ -180,6 +180,7 @@ def tendencia_por_ciclo(series):
     return pd.DataFrame(filas).T                                        # series en las filas
 
 
+# lleva las etiquetas de los superpíxeles a otra malla (vecino más cercano)
 def remuestrear_etiquetas(etiquetas, transform_origen, transform_destino, shape_destino):
     """Raster de superpíxeles en otra malla: cada píxel nuevo toma la etiqueta del píxel de origen
     en que cae su centro (vecino más cercano).

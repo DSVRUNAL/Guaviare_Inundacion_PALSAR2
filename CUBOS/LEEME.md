@@ -9,4 +9,4 @@ Los cubos no se suben al repositorio por su tamaño. Se descargan y se dejan en 
 
 Los dos cubos están en la misma carpeta de Google Drive, compartida en modo de solo lectura. Para abrirla se inicia sesión con una cuenta de la Universidad Nacional de Colombia.
 
-El notebook `notebooks/01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024.ipynb` contiene el código con que se construyó el cubo de Sentinel-2 en Google Earth Engine y Copernicus Data Space. El cubo de ALOS-2 por fecha de pasada se construyó en Google Earth Engine con la receta que está en los atributos del archivo y que resume el README.
+El notebook `notebooks/01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024.ipynb` contiene el código con que se construyó el cubo de Sentinel-2 en Google Earth Engine y Copernicus Data Space. El notebook `notebooks/01_1_Cubo_ALOS2_por_fecha.ipynb` contiene el código con que se construyó el cubo de ALOS-2 por fecha de pasada en Google Earth Engine; sus funciones están en `src/paso_01_cubo_adquisiciones.py` y el polígono con que se construyeron los cubos es la capa `zona_cubos` de `datos/validacion/validacion_agua_guaviare.gdb`.

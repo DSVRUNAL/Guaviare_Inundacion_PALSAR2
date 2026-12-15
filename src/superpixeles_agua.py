@@ -121,7 +121,7 @@ def object_features(labels, bands, pixel_area_m2):
 # 2. Funciones propias del proyecto
 # =====================================================================================
 
-def grupo_estable(sinchi):
+def grupo_estable(sinchi):                                                        # grupo del SINCHI donde la cobertura no cambia entre las tres fechas
     """Grupo de cobertura del SINCHI que no cambia entre las tres fechas de 2024.
 
     Argumentos
@@ -137,7 +137,7 @@ def grupo_estable(sinchi):
     return np.where(igual, sinchi[0], 0)                                # el grupo donde no cambia; 0 donde cambia
 
 
-def separar_pedazos(etiquetas):
+def separar_pedazos(etiquetas):                                                   # separa los pedazos sueltos de cada segmento
     """Cada pedazo suelto de un segmento pasa a ser un segmento propio.
 
     SLIC con máscara puede dejar un segmento repartido en varios pedazos que no se tocan.
@@ -161,10 +161,10 @@ def separar_pedazos(etiquetas):
         nuevas[pedazos > 0] = pedazos[pedazos > 0] + total              # cada pedazo con un número nuevo
         total += n                                                      # avanza la numeración
         n_partidos += int(n > 1)                                        # cuenta el segmento si tenía varios pedazos
-    return nuevas, n_partidos
+    return nuevas, n_partidos                                                     # devuelve las etiquetas nuevas y cuántos segmentos estaban partidos
 
 
-def juntar_etiquetas(capas):
+def juntar_etiquetas(capas):                                                      # junta las etiquetas de varias coberturas con una numeración seguida
     """Une en un solo raster las etiquetas de varias coberturas, numeradas de 1 a N.
 
     Argumentos
@@ -186,10 +186,10 @@ def juntar_etiquetas(capas):
         salida[etiquetas > 0] = etiquetas[etiquetas > 0] + total        # sus segmentos, a continuación de los anteriores
         codigos.update({total + k: codigo for k in range(1, n + 1)})    # cada número nuevo con su cobertura
         total += n                                                      # avanza la numeración
-    return salida, pd.Series(codigos, name="codigo")
+    return salida, pd.Series(codigos, name="codigo")                              # devuelve las etiquetas juntas y la cobertura de cada superpíxel
 
 
-def serie_superpixeles(cubo, etiquetas):
+def serie_superpixeles(cubo, etiquetas):                                          # mediana de cada superpíxel en cada quincena
     """Mediana de los píxeles de cada superpíxel en cada capa de un cubo.
 
     Agrupa los píxeles por su etiqueta, como object_features de la semana 6, una capa a la vez.
@@ -212,7 +212,7 @@ def serie_superpixeles(cubo, etiquetas):
     return pd.DataFrame(filas).reset_index(drop=True)                   # capas x superpíxeles
 
 
-def mas_representativo(series, candidatos):
+def mas_representativo(series, candidatos):                                       # ordena los candidatos por su parecido con la mediana de todos
     """Correlación de cada candidato con la mediana de todos los candidatos.
 
     Argumentos
@@ -230,7 +230,7 @@ def mas_representativo(series, candidatos):
     return tabla.corrwith(mediana).sort_values(ascending=False)         # correlación de cada uno con la mediana, de mayor a menor
 
 
-def poligonos(etiquetas, transform, crs):
+def poligonos(etiquetas, transform, crs):                                         # del raster de etiquetas a polígonos
     """Del raster de etiquetas a polígonos, como en la semana 6 (shapes de rasterio y dissolve).
 
     Argumentos
@@ -248,10 +248,11 @@ def poligonos(etiquetas, transform, crs):
     from shapely.geometry import shape, MultiPolygon                    # geometrías
 
     partes = [(shape(geometria), int(valor))                            # cada mancha de píxeles con el mismo número
+              # un polígono por cada grupo de píxeles con la misma etiqueta
               for geometria, valor in shapes(etiquetas, mask=etiquetas > 0, transform=transform)]
     gdf = gpd.GeoDataFrame({"id_sp": [v for _, v in partes]},           # número del superpíxel
                            geometry=[g for g, _ in partes], crs=crs)    # su geometría
     gdf = gdf.dissolve(by="id_sp").reset_index()                        # une las partes del mismo superpíxel
     gdf["geometry"] = [g if g.geom_type == "MultiPolygon" else MultiPolygon([g])   # un solo tipo de geometría,
                        for g in gdf.geometry]                           # que exige la File GDB
-    return gdf
+    return gdf                                                                    # devuelve los polígonos

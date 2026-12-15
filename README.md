@@ -9,9 +9,9 @@ Reto A5 de MapBiomas Agua: encontrar una forma en la que identificar las zonas i
 
 ¿Las zonas inundables tienen cambios en la señal de radar entre la época seca y la de lluvias que permitan extender su identificación hacia su temporalidad: en cuántos ciclos se repite el cambio y en qué fechas empieza y termina la temporada de inundación?
 
-La respuesta depende del tiempo: no sale de un mapa de una sola fecha, sino de comparar la época seca y la de lluvias de cada uno de los 9 ciclos de 2016 a 2024 en una ventana del Guaviare, y de establecer en cuántos ciclos y en qué fechas una zona cambia de forma diferente a la tierra firme.
+La respuesta es el resultado de la comparación de temporadas: se comparan la época seca y la de lluvias de cada uno de los 9 ciclos de 2016 a 2024 en una ventana del Guaviare, con el fin de establecer en cuántos ciclos y en qué fechas una zona cambia de forma diferente a la tierra firme.
 
-**Hipótesis.** Las zonas inundables tienen cambios en la señal de radar entre la época seca y la de lluvias, por tanto la identificación de las zonas inundables se puede extender hacia su temporalidad: en cuántos ciclos se repite el cambio y en qué fechas empieza y termina la temporada de inundación.
+**Hipótesis.** Las zonas inundables tienen cambios en la señal de radar entre la época seca y la de lluvias, por tanto la identificación de las zonas inundables se puede extender hacia su temporalidad: el cambio se repite en más ciclos que en la tierra firme y la temporada de inundación tiene fechas de inicio y de fin que se pueden establecer con la serie de tiempo.
 
 ## Área y periodo
 
@@ -97,7 +97,7 @@ Este cubo no entra en el cálculo de la frecuencia ni de las fechas. Se usa en d
 
 | Paso | Qué se hace | Notebook | Módulo |
 |---|---|---|---|
-| Cubos | Cubo mensual de Sentinel-2 en Google Earth Engine y Copernicus Data Space. El cubo de ALOS-2 por fecha de pasada se construyó en Google Earth Engine con la receta de la sección "Cómo ejecutar" | `01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024` | |
+| Cubos | Cubo mensual de Sentinel-2 en Google Earth Engine y Copernicus Data Space (notebook 01). Cubo de ALOS-2 por fecha de pasada en Google Earth Engine, con el inventario de adquisiciones y la selección de las fechas con HH y HV (notebook 01_1): es el cubo del análisis | `01_Cubos_Guaviare_Sentinel2_ALOS2_2016_2024` y `01_1_Cubo_ALOS2_por_fecha` | `paso_01_cubo_adquisiciones` |
 | Referencias | Rasterización del SINCHI y del IGAC, puntos de validación y temporadas del IDEAM | `02_referencias_validacion_y_temporadas` | `referencias_agua` |
 | Serie quincenal | De 168 fechas a 216 quincenas, con `regularize` y `fill_gaps` del curso; mapa de observaciones válidas | `03_serie_quincenal` | `serie_quincenal`, `ts_tools_semana11` |
 | Superpíxeles | SLIC por cobertura sobre la mediana del HH y del HV; 3.040 superpíxeles y 4 zonas de estudio | `04_superpixeles_zonas` | `superpixeles_agua` |
@@ -121,9 +121,11 @@ El método no usa clasificadores ni asigna categorías: detecta, en la serie de 
 2. Descargar los cubos de la tabla "Datos grandes" y dejarlos en `CUBOS/`.
 3. Abrir JupyterLab en la carpeta `notebooks/` y ejecutar los notebooks en orden: 03, 04, 05, 06, 07 y 08. Cada uno lee solo lo que dejaron los anteriores en `resultados/`; ninguno depende de uno posterior.
 
-Los notebooks 01 y 02 no hace falta ejecutarlos: sus salidas ya están en `CUBOS/` (por enlace) y en `datos/validacion`. El 01 necesita una cuenta de Google Earth Engine y una de Copernicus Data Space; las claves se piden por teclado y no quedan escritas. El 02 necesita las capas originales del SINCHI y del IGAC.
+Los notebooks 01, 01_1 y 02 no hace falta ejecutarlos: sus salidas ya están en `CUBOS/` (por enlace) y en `datos/validacion`. El 01 necesita una cuenta de Google Earth Engine y una de Copernicus Data Space; las claves se piden por teclado y no quedan escritas. El 01_1 necesita una cuenta de Google Earth Engine; el proyecto se indica en la variable de entorno `EE_PROJECT`. El 02 necesita las capas originales del SINCHI y del IGAC.
 
-El cubo por fecha de pasada (`ALOS2_2016_2024.h5`) se construyó en Google Earth Engine con la receta que está en los atributos del archivo: `gamma0 = DN² × 10^(-83/10)`, máscara `MSK(0:2) == 1`, filtro de Lee de 3 × 3 y todas las adquisiciones completas, sin composición en el tiempo.
+El cubo por fecha de pasada (`ALOS2_2016_2024.h5`) lo construye el notebook 01_1 en Google Earth Engine, con las funciones de `src/paso_01_cubo_adquisiciones.py`: `gamma0 = DN² × 10^(-83/10)`, máscara `MSK(0:2) == 1`, filtro de Lee de 3 × 3 cuando la escena no viene filtrada y todas las adquisiciones completas con HH y HV, sin composición en el tiempo. La misma receta queda guardada en los atributos del archivo.
+
+El polígono con que se construyeron los cubos es la capa `zona_cubos` de la File GDB `datos/validacion/validacion_agua_guaviare.gdb`, que está en el repositorio: un rectángulo de 17 × 16 km trazado en MAGNA-SIRGAS Origen Nacional (EPSG:9377). Los notebooks 01 y 01_1 leen esa capa. Con ella, la malla y la máscara del área son las mismas de los cubos entregados: 682 × 642 píxeles de 25 m en ALOS-2 y 1.704 × 1.605 píxeles de 10 m en Sentinel-2. En la malla UTM el rectángulo queda girado 0,08°, por eso el 0,5% de los píxeles del borde queda fuera del polígono y no tiene dato (435.775 de 437.844 quedan dentro). La capa `zona_estudio` de la misma GDB es un marco un poco más grande (17,12 × 16,08 km), alineado con UTM; los cubos no se construyeron con ella.
 
 | Notebook | Entradas | Salidas | Tiempo |
 |---|---|---|---|

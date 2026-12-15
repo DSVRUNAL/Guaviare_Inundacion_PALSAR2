@@ -12,3 +12,7 @@ scikit-image==0.25.2
 pyarrow==25.0.1
 requests==2.34.2
 jupyterlab
+# Solo para construir los cubos (notebooks 01 y 01_1). No se ejecutaron en este entorno, por eso van sin versión.
+earthengine-api
+boto3
+ipywidgets
